@@ -16,7 +16,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #energy{position:absolute;left:50%;bottom:16px;width:min(36vw,320px);height:12px;background:#00000070;border:1px solid #ffffff66;transform:translateX(-50%) skewX(-20deg)}
 #energy i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#ff7a2f,#ffe07a)}
 #elabel{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);font:700 12px Arial;letter-spacing:.1em;color:#ffe3c4}
-#pop{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%);font:italic 900 36px Arial;color:#ffe06b;text-shadow:0 0 16px #ff6a00,0 2px 4px #000;opacity:0;white-space:nowrap}
+#pop{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font:italic 900 36px Arial;color:#ffe06b;text-shadow:0 0 16px #ff6a00,0 2px 4px #000;opacity:0;white-space:nowrap}
 #warn{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-size:20px;font-weight:900;color:#ffd0c0;background:#2a0a04c0;border-left:4px solid #ff5a2c;padding:5px 16px;text-shadow:0 1px 3px #000;opacity:0;white-space:nowrap}
 #turn{position:absolute;left:50%;top:74px;transform:translateX(-50%);font:italic 900 22px Arial;color:#fff;text-shadow:0 2px 6px #000;white-space:nowrap;opacity:0}#turn.hot{color:#ffcf5a}
 #edgeL,#edgeR{position:absolute;top:0;bottom:0;width:22vw;opacity:0}#edgeL{left:0;background:linear-gradient(90deg,#ff3a1ecc,#ff3a1e00)}#edgeR{right:0;background:linear-gradient(270deg,#ff3a1ecc,#ff3a1e00)}
@@ -45,17 +45,53 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #loading{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);font:700 14px Arial;color:#ffd9b8}
 #rotate{display:none}
 [hidden]{display:none!important}
+#radio{position:absolute;left:max(18px,env(safe-area-inset-left));top:100px;max-width:min(46vw,430px);background:#06121acc;border-left:3px solid #72f5ff;padding:5px 12px 7px;opacity:0;transition:opacity .25s}
+#radio b{display:block;font:900 12px sans-serif;letter-spacing:.12em}#radio span{font:600 14px/1.5 "Hiragino Sans","Yu Gothic",sans-serif;color:#eef6ff}
+#radio.enemy{border-color:#ff4a32;background:#1a0505cc}#radio.enemy span{color:#ffb0a0;letter-spacing:.1em}
+#bossbar{position:absolute;left:50%;top:106px;width:min(40vw,360px);height:8px;transform:translateX(-50%);background:#0009;border:1px solid #ff6a5a;display:none}
+#bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3a22,#ffb04a)}#bossbar:before{content:"〈運び屋〉";position:absolute;top:-17px;left:0;font:900 12px sans-serif;color:#ffb0a0;text-shadow:0 1px 3px #000}
+#flare{position:fixed;right:max(44px,env(safe-area-inset-right));bottom:162px;width:80px;height:80px;border-radius:50%;border:2px solid #ffe6a8;background:#8a5a12cc;color:#fff;font:900 14px/1.1 Arial;display:none}
+#flare.empty{opacity:.35}
+#card{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0}#card small{font:900 14px Arial;letter-spacing:.5em;color:#72f5ff;text-shadow:0 1px 4px #000}#card b{display:block;font:italic 900 46px "Hiragino Sans","Yu Gothic",sans-serif;text-shadow:0 2px 14px #000}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 58%,#0006 100%)}
+.tbox,.bbox,.ebox{max-width:min(92vw,720px)}
+.panel .tag{font-size:14px;margin:8px auto 12px}
+#missions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.panel .mcard{clip-path:none;background:#0d1a24d9;border:1px solid #72f5ff88;border-radius:8px;padding:10px 18px;text-align:left;min-width:250px;font:inherit}
+.mcard small{font:900 11px Arial;letter-spacing:.3em;color:#72f5ff}.mcard b{display:block;font:900 22px "Hiragino Sans","Yu Gothic",sans-serif;color:#fff}.mcard b em{font-style:normal;font-size:14px;color:#ffb36b;margin-left:8px}
+.mcard span{font:700 12px sans-serif;color:#cfe}.mcard.locked{opacity:.45;border-color:#fff3}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.panel button.sm{font:700 14px "Hiragino Sans",sans-serif;padding:9px 18px;background:#ffffff1f;clip-path:none;border-radius:6px}
+#brief h2{margin:2px 0 6px;font:900 34px "Hiragino Sans","Yu Gothic",sans-serif}#bcode{font:900 12px Arial;letter-spacing:.4em;color:#72f5ff}
+#brief p{text-align:left;font-size:14px}#bgoals{text-align:left;margin:0 auto;max-width:34em;color:#ffd9b8;font:700 14px/1.7 sans-serif}
+#end h1{font-size:clamp(30px,6vw,54px)}.erow{display:flex;gap:18px;align-items:center;justify-content:center;margin-top:8px}
+#rank{font:italic 900 78px/1 Arial;color:#ffd36b;text-shadow:0 0 20px #ff7a00}#rank.rS{color:#72f5ff;text-shadow:0 0 24px #00c8ff}#rank.r—{font-size:40px;color:#aaa;text-shadow:none}
+#score{text-align:left;font:700 13px/1.5 sans-serif;color:#e8dccf}#score span{display:block}#score .tot{font-size:16px;color:#fff;margin-top:3px}#score .tot b{font-size:22px;color:#ffd36b}
+#res{margin:6px auto!important}#medals{display:flex;gap:6px 14px;justify-content:center;flex-wrap:wrap;font:700 13px sans-serif;color:#888}#medals .on{color:#ffd36b}#medals .new{color:#72f5ff;text-shadow:0 0 8px #72f5ff}
+#story{font-size:14px!important;color:#cfe8ff!important;max-width:40em!important}
+
+.panel{overflow-y:auto;place-content:safe center}
+#score{max-width:420px}#score span{display:inline-block;margin:0 12px 0 0}
+#res{font-size:13px!important;line-height:1.5!important}#res br{display:none}
+@media (max-height:460px){#end h1{font-size:26px}#score{font-size:12px}#score .tot{font-size:14px}#medals{font-size:12px}#brief h2{font-size:26px}#brief p,#story{font-size:12px!important;line-height:1.5!important}#rank{font-size:56px}.panel .mcard{padding:6px 14px}.mcard b{font-size:18px}.row{margin-top:6px}#bgoals{font-size:12px}}
+
 @media (max-height:460px){.panel h1{font-size:44px}.panel p{font-size:12px;line-height:1.55;margin:6px auto 10px}.panel button{padding:10px 40px;font-size:19px}}
 .panel#title{background:linear-gradient(90deg,#1a0805d9,#1a080566 60%,#0000)}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:grid;position:fixed;inset:0;place-content:center;text-align:center;background:#0a0503;font:700 18px sans-serif;z-index:9;line-height:2}}
 </style></head><body>
-<div id="hud"><div id="time">0:00.0</div><div id="sect"></div><div id="spd"><b>0</b><small>km/h</small></div><div id="prog"><i></i></div><div id="elabel">BOOST</div><div id="energy"><i></i></div><div id="turn"></div><div id="edgeL"></div><div id="edgeR"></div><div id="pop"></div><div id="warn"></div><div id="shield"><i></i></div><div id="kills"></div><div id="mwarn"></div><div id="form">HOVER</div></div>
-<div id="flash"></div><div id="mark"></div><div id="ret"></div><div id="stick"><i></i></div><button id="boost">BOOST</button><button id="brake">変形<br><small>長押し</small></button>
-<div class="panel" id="title"><div>
+<div id="hud"><div id="time">0:00.0</div><div id="sect"></div><div id="spd"><b>0</b><small>km/h</small></div><div id="prog"><i></i></div><div id="elabel">BOOST</div><div id="energy"><i></i></div><div id="turn"></div><div id="edgeL"></div><div id="edgeR"></div><div id="pop"></div><div id="warn"></div><div id="shield"><i></i></div><div id="kills"></div><div id="mwarn"></div><div id="form">HOVER</div><div id="radio"><b></b><span></span></div><div id="bossbar"><i></i></div></div>
+<div id="flash"></div><div id="mark"></div><div id="ret"></div><div id="stick"><i></i></div><button id="boost">BOOST</button><button id="flare">FLARE<br><small id="fcount">×3</small></button><button id="brake">変形<br><small>長押し</small></button>
+<div id="vig"></div><div id="card"><small></small><b></b></div>
+<div class="panel" id="title"><div class="tbox">
 <h1>SKY<span>WAKE</span> 3D</h1>
-<p>朱の峡谷を全速で抜けろ。敵機・バルカン砲台・ミサイル砲台が待ち構える。<br>機銃は前方の敵へ自動で撃つ。岩すれすれを抜けると <b>NEAR MISS</b>、加速ゲージが溜まる。<br><b>変形ボタン長押し</b>でホバー形態 — 急減速・真横へスライド・素早く上昇、機銃の狙いも広がる。<br>ミサイルは引きつけて<b>変形→横へ</b>でかわせ。BOOST で振り切ってもいい。<br>操作：画面左をドラッグで傾けて曲がる／PC：矢印・WASD、Space 加速、Shift か C で変形</p>
-<button id="go">飛ぶ</button><small id="best"></small></div></div>
-<div class="panel" id="end" hidden><div><h1 id="endh">GOAL</h1><p id="res"></p><button id="again">もう一度</button></div></div>
+<p class="tag">無人兵器群〈ヘイズ〉に制圧された大陸。残された道は、峡谷の底だけ。</p>
+<div id="missions"></div>
+<div class="row"><button id="musbtn" class="sm">音楽 ON</button><button id="howbtn" class="sm">操作説明</button></div>
+<p id="how" hidden>画面左をドラッグ：傾けて曲がる（離すと水平に戻る）<br>BOOST：加速　変形（長押し）：ホバー形態 — 急減速・真横へスライド・素早く上昇・機銃の狙いが広がる<br>FLARE：後ろのミサイルをそらす（3発）　機銃は前方の敵へ自動で撃つ<br>PC：矢印・WASD で操縦／Space 加速／Shift・C 変形／F フレア</p>
+</div></div>
+<div class="panel" id="brief" hidden><div class="bbox"><small id="bcode"></small><h2 id="bname"></h2><p id="btext"></p><ul id="bgoals"></ul><div class="row"><button id="bgo">出撃</button><button id="bback" class="sm">戻る</button></div></div></div>
+<div class="panel" id="end" hidden><div class="ebox"><h1 id="endh">GOAL</h1><div class="erow"><div id="rank"></div><div id="score"></div></div><p id="res"></p><div id="medals"></div><p id="story"></p>
+<div class="row"><button id="again">もう一度</button><button id="next">次のミッション</button><button id="tosel" class="sm">ミッション選択</button></div></div></div>
 <div id="loading">峡谷を生成中…</div>
 <div id="rotate"><div><b style="font-size:32px;color:#72f5ff">SKYWAKE 3D</b><br>スマホを横向きにしてください</div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -72,25 +108,56 @@ const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|see
 const hash=(x,y,z)=>{const h=sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return h-floor(h)};
 const V=THREE.Vector3;
 
-// ---------- course: [start, width, overhang, curviness, feature, name]
-const L=10600, WATER=-10, SHIP=1.7, MAXV=40;
-const SECT=[
- [0,34,0,.35,'none','朱の峡谷'],
- [900,26,3,.55,'spurs','岩の張り出し'],
- [2200,16,5,.45,'narrows','狭い割れ目 — 低く飛べ'],
- [2900,30,1,.6,'ledges','岩棚 — 上か下か'],
- [4000,38,0,.55,'none','開けた谷 — 加速しろ'],
- [5000,22,6,.65,'spurs','屈曲部'],
- [6300,15,4,.5,'narrows','狭い割れ目'],
- [7000,26,2,.7,'mixed','崩れた岩壁'],
- [8700,36,0,.5,'none','出口へ'],
+// ---------- missions: course, look, enemies, radio script and story
+const AREAS=[
+{id:1,code:'MISSION 1',name:'朱の峡谷',sub:'突破',L:10600,seed:42,ph:0,
+ SECT:[[0,34,0,.35,'none','朱の峡谷'],[900,26,3,.55,'spurs','岩の張り出し'],[2200,16,5,.45,'narrows','狭い割れ目 — 低く飛べ'],[2900,30,1,.6,'ledges','岩棚 — 上か下か'],
+  [4000,38,0,.55,'none','開けた谷 — 加速しろ'],[5000,22,6,.65,'spurs','屈曲部'],[6300,15,4,.5,'narrows','狭い割れ目'],[7000,26,2,.7,'mixed','崩れた岩壁'],[8700,36,0,.5,'none','出口へ']],
+ th:{fog:0xd08560,sunDir:[-.35,.26,-1],sun:0xffb27a,sunI:2.7,hemi:[0xffcaa2,0x8a4a2e,.65],exp:.92,
+  sky:{hor:[1,.6,.36],zen:[.2,.27,.52],gnd:[.86,.5,.33],cl1:[1,.82,.66],cl2:[.95,.5,.38],sunc:[1,.8,.55],aur:0},
+  rock:{red:0xa8441f,org:0xd77136,sand:0xe8b27a,dark:0x3d1c12,pale:0xc98a62},snow:0,water:0x1e5961,dust:0xffd2a0,fall:0},
+ waves:[[520,1],[4050,2],[4500,2],[8750,2],[9250,3]],
+ tur:[['v',3150,1,9],['v',3480,-1,5],['v',3820,1,13],['m',4650,-1,8],['v',7250,1,7],['m',7650,1,10],['v',8020,-1,6],['v',9050,1,10],['m',9350,-1,7],['v',9700,-1,12],['m',9950,1,9]],
+ boss:null,music:{bpm:132,root:45,prog:[0,-4,-2,-5]},
+ brief:'大陸西部の峡谷地帯は、無人兵器群〈ヘイズ〉に制圧された。中継塔をすべて失った今、味方の基地をつなぐ道は、この峡谷の底しか残っていない。<br>ウェイク、試作変形機〈スカイウェイク〉で峡谷を突破し、補給路の砲台を叩け。',
+ goals:['峡谷を抜けて出口のゲートをくぐる','砲台・敵機を撃破する（任意）'],
+ radio:[[40,'ミナト','ウェイク、聞こえる？ 峡谷の底は電波が弱いの。離れすぎないでね'],[330,'カガリ','新人、壁を怖がるな。すれすれを抜けるほど機体は速くなる'],
+  [560,'ミナト','前方に敵機！ 後ろについて——機銃は勝手に撃ってくれる'],[1250,'カガリ','岩の張り出しだ。赤い「!」が出たら、そこにいるとぶつかるぞ'],
+  [2080,'カガリ','割れ目が来る。低く、まっすぐ'],[2950,'ミナト','岩棚に砲台を確認。進む先を予測して撃ってくる、揺さぶって'],
+  [4120,'カガリ','開けた谷だ。加速して稼げ'],[4420,'ミナト','ミサイル砲台のロックを確認……通り過ぎたら後ろから来るよ！'],
+  [6200,'カガリ','最狭部だ。ここを抜ければ出口は近い'],[7120,'ミナト','崩れた岩壁の先に、砲台が密集してる'],[8720,'ミナト','出口が見えた！ そのまま抜けて！']],
+ debrief:{ok:'補給路は開かれた。だが、撃墜した無人機の記録装置から奇妙な通信が見つかった。〈ヘイズ〉は、峡谷中の中継塔から集めた何かを、北の氷峡へ運び出そうとしている——。',
+  fail:'スカイウェイクは峡谷に散った。……と、シミュレーターは告げている。カガリ「もう一度だ、新人」'},
+ medals:[['clear','峡谷を突破'],['turrets','砲台を全て破壊'],['nocrash','激突ゼロ'],['evade','ミサイルを3回回避'],['rankS','S ランク']]},
+{id:2,code:'MISSION 2',name:'蒼の氷峡',sub:'追撃',L:11000,seed:77,ph:2.1,
+ SECT:[[0,32,0,.4,'none','蒼の氷峡'],[800,24,4,.65,'spurs','氷壁の回廊'],[2000,30,1,.7,'ledges','雪棚'],[3200,16,5,.5,'narrows','凍った割れ目 — 低く'],
+  [3900,36,0,.6,'none','オーロラの谷'],[5200,22,5,.75,'mixed','崩落帯'],[6800,15,4,.55,'narrows','最狭部'],[7500,38,0,.5,'none','〈運び屋〉を追え']],
+ th:{fog:0x5d7697,sunDir:[.45,.12,-1],sun:0xc4d8ff,sunI:1.9,hemi:[0xa8c4ff,0x2a3550,.8],exp:1.0,
+  sky:{hor:[.42,.5,.72],zen:[.03,.05,.16],gnd:[.3,.36,.5],cl1:[.62,.68,.86],cl2:[.3,.34,.52],sunc:[.75,.85,1],aur:1},
+  rock:{red:0x4d5a6e,org:0x7d8ca2,sand:0xe8f0ff,dark:0x161c28,pale:0xb8c8de},snow:1,water:0x0f3346,dust:0xf2f6ff,fall:1},
+ waves:[[600,1],[3950,2],[4400,3],[5400,1]],
+ tur:[['v',2200,1,8],['m',2600,-1,9],['v',2950,1,6],['v',4300,-1,10],['m',4800,1,8],['v',5500,1,7],['m',6000,-1,9],['v',6400,1,6]],
+ boss:{at:7560,hp:95},music:{bpm:140,root:38,prog:[0,-4,-2,-5]},
+ brief:'北の氷峡で、〈ヘイズ〉の大型輸送機〈運び屋〉を捕捉した。積み荷は、奴らが峡谷中の中継塔から集めた全データ。氷峡の外へ出られたら、二度と追えない。<br>ウェイク、氷峡の出口までに〈運び屋〉を撃墜せよ。',
+ goals:['氷峡の出口までに〈運び屋〉を撃墜する','生きて出口のゲートをくぐる'],
+ radio:[[40,'ミナト','気温マイナス30度。……オーロラ、きれいだね。見とれないでよ'],[700,'カガリ','氷壁は岩より見えにくい。「!」を信じろ'],
+  [2050,'ミナト','雪棚に砲台。ミサイルも混じってる'],[3150,'ミナト','凍った割れ目。低く！'],[3900,'ヘイズ','……侵入者ヲ確認。排除スル'],
+  [4000,'カガリ','奴らの声だ。気にするな、撃て'],[5250,'カガリ','崩落帯だ。上か下か、早めに決めろ'],[6750,'カガリ','最狭部を抜けたら〈運び屋〉に追いつく。準備しろ'],
+  [7520,'ミナト','〈運び屋〉捕捉！ 機雷を撒いてくる、真後ろは危ないよ！'],[9900,'ミナト','出口まであとわずか！ 急いで！']],
+ debrief:{ok:'〈運び屋〉は氷峡に沈んだ。回収したデータには、〈ヘイズ〉の中枢の座標が残されていた——。<br>（つづく）',
+  escaped:'〈運び屋〉は氷峡の外へ消えた。データは奪われたままだ。カガリ「まだ間に合う。もう一度追うぞ」',
+  fail:'スカイウェイクは氷峡に散った。……と、シミュレーターは告げている。ミナト「大丈夫、もう一回いこう」'},
+ medals:[['boss','〈運び屋〉を撃墜'],['nocrash','激突ゼロ'],['kills10','10機以上撃破'],['evade','ミサイルを3回回避'],['rankS','S ランク']]},
 ];
+const QS=new URLSearchParams(location.search),MI=clamp(+(QS.get('m')||1)|0,1,AREAS.length),AR=AREAS[MI-1],TH=AR.th;
+const L=AR.L, WATER=-10, SHIP=1.7, MAXV=40;
+const SECT=AR.SECT;
 const sect=s=>{let i=0;while(i<SECT.length-1&&SECT[i+1][0]<=s)i++;return i};
 const sv=(s,k)=>{const i=sect(s),a=SECT[i];return lerp(i?SECT[i-1][k]:a[k],a[k],smooth((s-a[0])/140))};
 const weff=(s,v)=>sv(s,1)+max(0,v-24)*.38-sv(s,2)*exp(-(((v-19)/8)**2));
 
 // rocks that grow out of the walls: b = buttress (full height), l = ledge (a shelf at a height band), t = talus (rubble slope at the waterline)
-const SP=[];{const R=rng(42);let side=1;
+const SP=[];{const R=rng(AR.seed);let side=1;
  for(let s=1000;s<L-500;){const f=SECT[sect(s)][4],w=sv(s,1),hard=smooth((s-1000)/6500);let gap=200;
   const pick=f==='mixed'?['b','l','t'][floor(R()*3)]:f==='spurs'?'b':f==='ledges'?'l':f==='narrows'?(R()<.5?'b':'t'):null;
   if(pick){side=R()<.75?-side:side;const len=16+R()*14;
@@ -110,7 +177,7 @@ const wside=(s,v,side)=>weff(s,v)-spurAt(s,side,v);
 const DS=2,N=Math.ceil(L/DS)+40;
 const PX=new Float32Array(N*3),TX=new Float32Array(N*3),RX=new Float32Array(N*3),UX=new Float32Array(N*3),K=new Float32Array(N);
 {let x=0,y=0,z=0,yaw=0;
- for(let i=0;i<N;i++){const s=i*DS,rate=sv(s,3)*(sin(s*.0062)*.8+sin(s*.0151+1.3)*.55)/165;
+ for(let i=0;i<N;i++){const s=i*DS,rate=sv(s,3)*(sin(s*.0062+AR.ph)*.8+sin(s*.0151+1.3+AR.ph*2)*.55)/165;
   K[i]=rate;PX[i*3]=x;PX[i*3+1]=y;PX[i*3+2]=z;yaw+=rate*DS;x+=sin(yaw)*DS;z-=cos(yaw)*DS;y=7*sin(s*.0021)+4*sin(s*.0057+2)}
  const up=new V(0,1,0),t=new V(),r=new V(),u=new V();
  for(let i=0;i<N;i++){const a=max(i-1,0)*3,b=min(i+1,N-1)*3;
@@ -128,28 +195,31 @@ const F=mkF(),F2=mkF(),FC=mkF();
 // ---------- renderer, scene, sky, environment
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 let PR=min(devicePixelRatio,1.5);renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight);
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=TH.exp;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.3,900);
-scene.fog=new THREE.Fog(0xd08560,110,620);
-const SUN=new V(-.35,.26,-1).normalize();
-const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,toneMapped:false,uniforms:{sun:{value:SUN}},
+scene.fog=new THREE.Fog(TH.fog,110,620);
+const SUN=new V(...TH.sunDir).normalize();
+const v3=a=>new V(...a),SK=TH.sky;
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,toneMapped:false,uniforms:{sun:{value:SUN},hor:{value:v3(SK.hor)},zen:{value:v3(SK.zen)},gnd:{value:v3(SK.gnd)},cl1:{value:v3(SK.cl1)},cl2:{value:v3(SK.cl2)},sunc:{value:v3(SK.sunc)},aur:{value:SK.aur},time:{value:0}},
  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform vec3 sun;varying vec3 d;
+ fragmentShader:`uniform vec3 sun,hor,zen,gnd,cl1,cl2,sunc;uniform float aur,time;varying vec3 d;
  float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*vn(p);p*=2.03;a*=.5;}return v;}
- void main(){float h=d.y;vec3 c=mix(vec3(1.,.6,.36),vec3(.2,.27,.52),smoothstep(.02,.55,h));c=mix(c,vec3(.86,.5,.33),smoothstep(0.,-.3,h));
+ void main(){float h=d.y;vec3 c=mix(hor,zen,smoothstep(.02,.55,h));c=mix(c,gnd,smoothstep(0.,-.3,h));
   float s=max(dot(d,sun),0.);
-  if(h>0.){vec2 cp=d.xz/(h+.12)*1.6;float cl=smoothstep(.48,.78,fbm(cp));vec3 cc=mix(vec3(1.,.82,.66),vec3(.95,.5,.38),smoothstep(.0,.35,h))*(.8+.5*pow(s,4.));c=mix(c,cc,cl*.75*smoothstep(0.,.12,h));}
-  c+=vec3(1.,.8,.55)*(pow(s,900.)*4.+pow(s,14.)*.45);gl_FragColor=vec4(c,1.);}`});
+  if(h>0.){vec2 cp=d.xz/(h+.12)*1.6;float cl=smoothstep(.48,.78,fbm(cp));vec3 cc=mix(cl1,cl2,smoothstep(.0,.35,h))*(.8+.5*pow(s,4.));c=mix(c,cc,cl*.75*smoothstep(0.,.12,h)*(1.-aur*.6));
+   if(aur>0.){float a=atan(d.x,d.z);float band=fbm(vec2(a*3.+time*.05,h*2.))*smoothstep(.12,.35,h)*smoothstep(.85,.4,h);float cur=pow(.5+.5*sin(a*14.+fbm(vec2(a*6.,time*.1))*6.+time*.3),3.);
+    c+=aur*band*cur*mix(vec3(.1,1.,.6),vec3(.5,.3,1.),smoothstep(.3,.7,h))*1.1;float st=step(.997,h21(floor(d.xz/(h+.2)*300.)));c+=st*smoothstep(.15,.5,h)*.8;}}
+  c+=sunc*(pow(s,900.)*4.+pow(s,14.)*.45);gl_FragColor=vec4(c,1.);}`});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(820,48,24),skyMat);sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
 {const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(500,32,16),skyMat));
  scene.environment=pm.fromScene(es,0,.1,1000).texture;scene.environmentIntensity=.55;pm.dispose()}
-scene.add(new THREE.HemisphereLight(0xffcaa2,0x8a4a2e,.65));
-const sun=new THREE.DirectionalLight(0xffb27a,2.7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+scene.add(new THREE.HemisphereLight(...TH.hemi));
+const sun=new THREE.DirectionalLight(TH.sun,TH.sunI);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:140});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
 
 // ---------- procedural textures
@@ -170,24 +240,25 @@ const waterNorm=toTex(256,d=>{const S=256,h=(x,y)=>waveN[((y+S)%S)*S+((x+S)%S)];
 waterNorm.colorSpace=THREE.NoColorSpace;
 
 // ---------- materials
-const COL={red:new THREE.Color(0xa8441f),org:new THREE.Color(0xd77136),sand:new THREE.Color(0xe8b27a),dark:new THREE.Color(0x3d1c12),pale:new THREE.Color(0xc98a62)};
+const COL=Object.fromEntries(Object.entries(TH.rock).map(([k,v])=>[k,new THREE.Color(v)]));
 const tc=new THREE.Color();
 function rockColor(v,n,shade,out){out.copy(COL.red).lerp(COL.org,.5+.5*sin(v*.43+n*1.6));
  if(abs(sin(v*.21+n))>.93)out.lerp(COL.pale,.45);
  if(v>34)out.lerp(COL.sand,smooth((v-34)/40)*.8);if(v<-3)out.lerp(COL.dark,smooth((-3-v)/6)*.85);return out.multiplyScalar(shade)}
 const rockMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9,metalness:0,side:THREE.DoubleSide});
-rockMat.onBeforeCompile=sh=>{sh.uniforms.rockTex={value:rockTex};
+rockMat.onBeforeCompile=sh=>{sh.uniforms.rockTex={value:rockTex};sh.uniforms.snow={value:TH.snow};
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vWP;uniform sampler2D rockTex;
+varying vec3 vWP;uniform sampler2D rockTex;uniform float snow;
 float tri(vec3 p,vec3 w,float k){return texture2D(rockTex,p.yz*k).r*w.x+texture2D(rockTex,p.xz*k).r*w.y+texture2D(rockTex,p.xy*k).r*w.z;}`)
  .replace('#include <color_fragment>',`#include <color_fragment>
 vec3 fn=normalize(cross(dFdx(vWP),dFdy(vWP)));vec3 tw=pow(abs(fn),vec3(4.));tw/=tw.x+tw.y+tw.z;
 float n1=tri(vWP,tw,.018),n2=tri(vWP,tw,.09),n3=tri(vWP,tw,.42);
 float strata=.5+.5*sin(vWP.y*1.15+n1*7.);
 diffuseColor.rgb*=(.55+.7*n1)*(.7+.5*n2)*(.84+.3*n3)*(.78+.32*strata);
-diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.5,.5),smoothstep(.62,.8,n2)*.5);`)};
-const waterMat=new THREE.MeshStandardMaterial({color:0x1e5961,roughness:.2,metalness:.05,normalMap:waterNorm,normalScale:new THREE.Vector2(.7,.7),envMapIntensity:1.2});
+diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.5,.5),smoothstep(.62,.8,n2)*.5);
+if(snow>0.){float up=abs(fn.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.94,1.),smoothstep(.45,.75,up+n2*.3-.1)*snow);diffuseColor.rgb+=vec3(.0,.03,.08)*smoothstep(.6,.9,n3)*snow;}`)};
+const waterMat=new THREE.MeshStandardMaterial({color:TH.water,roughness:.2,metalness:.05,normalMap:waterNorm,normalScale:new THREE.Vector2(.7,.7),envMapIntensity:1.2});
 
 // ---------- canyon walls (one mesh per chunk) and water
 const LV=[-15,-10,-7,-4,-1,2,5,8,11,14,17,20,23,26,30,35,42,52,66,80,93],STEP=5,ROWS=floor((L-10)/STEP),CH=60,R0=rng(9),P=new V();
@@ -285,7 +356,7 @@ for(let i=0;i<NL;i++){const o={};spawnLine(o,random()*300);LS.push(o)}
 // floating dust in the sunlight: world-fixed specks that stream past
 const ND=260,dustP=new Float32Array(ND*3),DS_=[];
 const dustG=new THREE.BufferGeometry();dustG.setAttribute('position',new THREE.BufferAttribute(dustP,3));
-const dust=new THREE.Points(dustG,new THREE.PointsMaterial({color:0xffd2a0,size:.22,transparent:true,opacity:.7,depthWrite:false}));dust.frustumCulled=false;scene.add(dust);
+const dust=new THREE.Points(dustG,new THREE.PointsMaterial({color:TH.dust,size:TH.fall?.32:.22,transparent:true,opacity:.7,depthWrite:false}));dust.frustumCulled=false;scene.add(dust);
 for(let i=0;i<ND;i++){const o={};spawnLine(o,random()*200);DS_.push(o)}
 
 // ---------- combat: enemy fighters, vulcan turrets, missile turrets, player gun
@@ -316,9 +387,9 @@ function makeTurret(k,side){const g=new THREE.Group(),head=new THREE.Group();
   light=add(head,new THREE.SphereGeometry(.22,8,6),new THREE.MeshBasicMaterial({color:0xff2010}),0,1,0)}
  return {g,head,light}}
 const EN=[];
-const WAVES=[[520,1],[4050,2],[4500,2],[8750,2],[9250,3]];
+const WAVES=AR.waves;
 for(const [s0,n] of WAVES)for(let i=0;i<n;i++)EN.push({k:'d',trig:s0,i,mesh:makeDrone()});
-for(const [k,s,side,v] of[['v',3150,1,9],['v',3480,-1,5],['v',3820,1,13],['m',4650,-1,8],['v',7250,1,7],['m',7650,1,10],['v',8020,-1,6],['v',9050,1,10],['m',9350,-1,7],['v',9700,-1,12],['m',9950,1,9]]){
+for(const [k,s,side,v] of AR.tur){
  const t=makeTurret(k,side),u=side*(surf(s,v,side)-.7);place(t.g,s,u,v);EN.push({k,s,side,u,v,mesh:t.g,head:t.head,light:t.light})}
 const HP={d:9,v:12,m:16};
 const BUL=[],MIS=[],TRC=[],booms=[];
@@ -337,21 +408,23 @@ function boom(pos,size){const b=booms.reduce((a,c)=>c.t>a.t?c:a);b.m.position.co
  for(let i=0;i<50;i++)sparks.emit(pos,(random()-.5)*50,random()*35,(random()-.5)*50,.8);
  for(let i=0;i<16;i++)smoke.emit(pos,(random()-.5)*8,random()*6,(random()-.5)*8,2.4);
  tone(110,28,.6,.45,'sawtooth');tone(70,30,.5,.35)}
-function resetCombat(){for(const e of EN){e.hp=HP[e.k];e.alive=e.k!=='d';e.done=false;e.hitT=0;
-  if(e.k==='d'){e.mesh.visible=false}else{e.head.visible=true;e.cyc=random()*2;e.fire=0;e.lock=0;e.shots=e.k==='m'?(e.s>9000?2:1):0;e.reload=0;e.wreck=0;e.mesh.children[0].material=eMat.dark}}
- BUL.length=MIS.length=TRC.length=0;for(const m of misMeshes)m.visible=false}
-function kill(e,msg){e.alive=false;e.done=true;pl.kills++;pop(msg);
+function resetCombat(){for(const e of EN){e.hp=HP[e.k];e.alive=e.k==='v'||e.k==='m';e.done=false;e.hitT=0;
+  if(e.k==='d'||e.k==='b'){e.mesh.visible=false}else{e.head.visible=true;e.cyc=random()*2;e.fire=0;e.lock=0;e.shots=e.k==='m'?(e.s>L-1700?2:1):0;e.reload=0;e.wreck=0;e.mesh.children[0].material=eMat.dark}}
+ BUL.length=MIS.length=TRC.length=0;for(const m of misMeshes)m.visible=false;if(typeof MINES!=='undefined'){MINES.length=0;for(const m of mineMeshes)m.visible=false}}
+function kill(e,msg){e.alive=false;e.done=true;pl.kills++;pop(msg);radioEv('firstkill');
+ if(e.k==='b'){loc(e.s,e.u,e.v,W);e.mesh.visible=false;boom(W,12);for(let i=1;i<5;i++)setTimeout(()=>{loc(e.s+(random()-.5)*10,e.u+(random()-.5)*10,e.v,W);boom(W,6)},i*160);$('bossbar').style.display='none';evDone.firstkill=1;radioEv('bosskill');return}
  if(e.k==='d'){loc(e.s,e.u,e.v,W);e.mesh.visible=false;boom(W,4)}else{e.head.visible=false;e.wreck=6;e.mesh.children[0].material=eMat.wreck;loc(e.s,e.u,e.v,W);boom(W,5)}}
 function hurt(n,why){if(pl.dead)return;pl.shield-=n;pl.regenT=3;flashT=max(flashT,min(.5,n/40));pl.shake=max(pl.shake,min(.9,n/30));
  if(why)warn(why);if(pl.shield<=0){pl.shield=0;pl.dead=true;ship.g.getWorldPosition(W);boom(W,7);setTimeout(()=>finish(true),900)}}
-function shoot(e){// vulcan: a stream aimed where you will be if you keep flying the same way
- const mu=e.u-e.side*1.6,BS=230,ds=e.s-pl.s,d0=hypot(ds,pl.u-mu,pl.v-e.v),T=d0/(BS+pl.speed);
+function shoot(e){shootFrom(e.s,e.u-e.side*1.6,e.v)}
+function shootFrom(es,mu,ev){// vulcan: a stream aimed where you will be if you keep flying the same way
+ const BS=230,ds=es-pl.s,d0=hypot(ds,pl.u-mu,pl.v-ev),T=d0/(BS+pl.speed);
  const ps=pl.s+pl.speed*T,pu=pl.u+pl.vu*T*.8+(random()-.5)*5.5,pv=pl.v+pl.vv*T*.8+(random()-.5)*4.5;
- const dx=ps-e.s,du=pu-mu,dv=pv-e.v,l=hypot(dx,du,dv);
- if(BUL.length<NB)BUL.push({s:e.s,u:mu,v:e.v,vs:dx/l*BS,vu:du/l*BS,vv:dv/l*BS,life:2.2});
+ const dx=ps-es,du=pu-mu,dv=pv-ev,l=hypot(dx,du,dv);
+ if(BUL.length<NB)BUL.push({s:es,u:mu,v:ev,vs:dx/l*BS,vu:du/l*BS,vv:dv/l*BS,life:2.2});
  if(random()<.5)tone(300,120,.05,.03,'square')}
 function launch(e){const i=MIS.length;if(i>=8)return;MIS.push({s:e.s,u:e.side*(wside(e.s,e.v+1,e.side)-2),v:e.v+1,vu:-e.side*12,vv:10,sp:pl.speed,life:6.5,near:false,mesh:misMeshes.find(m=>!m.visible)});
- const m=MIS[MIS.length-1];if(m.mesh)m.mesh.visible=true;tone(200,900,.5,.18,'sawtooth');warn('ミサイル発射 — 後方から来る！')}
+ const m=MIS[MIS.length-1];if(m.mesh)m.mesh.visible=true;tone(200,900,.5,.18,'sawtooth');warn('ミサイル発射 — 後方から来る！');radioEv('missile')}
 function crossHit(o,r,s0,u0,v0,dt){// did a projectile pass through the ship this frame?
  const b0=o.s-o.vs0*dt-s0,b1=o.s-pl.s;if(!(b0>0&&b1<=0)&&!(b0<0&&b1>=0))return false;
  const f=b0/(b0-b1),ou=o.u-o.du*(1-f),ov=o.v-o.dv*(1-f),pu=lerp(u0,pl.u,f),pv=lerp(v0,pl.v,f);return hypot(ou-pu,ov-pv)<r}
@@ -373,7 +446,7 @@ function combat(dt,s0,u0,v0){
   if(abs(e.u)>wside(e.s,e.v,sign(e.u)||1)-1){kill(e,'壁に激突させた！');continue}
   if(gap>430){e.alive=false;e.done=true;e.mesh.visible=false;pop('逃げられた')}}
  // turrets
- for(const e of EN){if(e.k==='d')continue;const ds=e.s-pl.s;
+ for(const e of EN){if(e.k==='d'||e.k==='b')continue;const ds=e.s-pl.s;
   if(e.wreck>0){e.wreck-=dt;if(abs(ds)<300&&random()<.5){loc(e.s,e.u,e.v,W);smoke.emit(W,(random()-.5)*2,4+random()*3,(random()-.5)*2,3)}}
   if(!e.alive)continue;
   if(e.k==='v'&&ds>25&&ds<240){e.cyc+=dt;if(e.cyc%2.3<.95){e.fire-=dt;while(e.fire<=0){e.fire+=1/9;shoot(e)}}}
@@ -386,13 +459,15 @@ function combat(dt,s0,u0,v0){
  // missiles: fixed top speed; limited sideways turn, so a late sidestep (best while braking in hover form) makes them overshoot
  for(let i=MIS.length-1;i>=0;i--){const m=MIS[i];m.life-=dt;m.sp=min(330,m.sp+85*dt);
   // seeker: steers toward where you are now; in the last ~0.2 s before impact it can no longer turn (blind zone): braking makes it close faster, so the blind zone grows
-  const gap=pl.s-m.s,A=110,K1=30,K2=9;const TN={w:.25,ff:.6};const G=gap>max(6,(m.sp-pl.speed)*TN.w)?1:0;
-  const au=G*clamp(K1*(pl.u-m.u)+K2*(pl.vu*TN.ff-m.vu),-A,A),av=G*clamp(K1*(pl.v-m.v)+K2*(pl.vv*TN.ff-m.vv),-A,A);
+  const D=m.decoy,tu=D?D.u:pl.u,tv=D?D.v:pl.v,fu=D?0:pl.vu,fv=D?0:pl.vv;
+  const gap=(D?D.s:pl.s)-m.s,A=110,K1=30,K2=9,TN={w:.25,ff:.6},G=gap>max(6,(m.sp-(D?0:pl.speed))*TN.w*(D?.3:1))?1:0;
+  const au=G*clamp(K1*(tu-m.u)+K2*(fu*TN.ff-m.vu),-A,A),av=G*clamp(K1*(tv-m.v)+K2*(fv*TN.ff-m.vv),-A,A);
   m.vu+=au*dt;m.vv+=av*dt;m.vs0=m.sp;m.du=m.vu*dt;m.dv=m.vv*dt;m.s+=m.sp*dt;m.u+=m.du;m.v+=m.dv;
   loc(m.s,m.u,m.v,W);if(random()<.8)smoke.emit(W,(random()-.5)*1.5,(random()-.5)*1.5,(random()-.5)*1.5,1.2);
   let gone=false;
-  if(crossHit(m,2.1,s0,u0,v0,dt)){pl.hits++;pl.mhit=(pl.mhit||0)+1;hurt(30,'ミサイル被弾');pl.speed*=.8;boom(W,4);gone=true}
-  if(!gone&&m.s>pl.s&&!m.passed){m.passed=true;pl.mev=(pl.mev||0)+1;pop('回避！');tone(500,1400,.25,.15,'triangle');pl.E=min(1,pl.E+.25)}
+  if(D&&m.s>=D.s){boom(W,3);pl.mev=(pl.mev||0)+1;pop('フレア成功！');gone=true}
+  else if(!D&&crossHit(m,2.1,s0,u0,v0,dt)){pl.hits++;pl.mhit=(pl.mhit||0)+1;hurt(30,'ミサイル被弾');pl.speed*=.8;boom(W,4);gone=true}
+  if(!gone&&m.s>pl.s&&!m.passed){m.passed=true;pl.mev=(pl.mev||0)+1;pop('回避！');radioEv('evade');tone(500,1400,.25,.15,'triangle');pl.E=min(1,pl.E+.25)}
   if(!gone&&(m.life<=0||m.v<WATER||abs(m.u)>wside(m.s,m.v,sign(m.u)||1)+1||m.s>pl.s+260)){if(m.life>0&&m.s<pl.s+200)boom(W,3);gone=true}
   if(gone){if(m.mesh)m.mesh.visible=false;MIS.splice(i,1)}}
  // player gun: fires on its own at the best target in front; hover form widens the aim
@@ -403,14 +478,14 @@ function combat(dt,s0,u0,v0){
   const hit=random()<lerp(.8,.92,pl.m),j=hit?.4:3;
   TRC.push({a:[pl.s+3,pl.u,pl.v-.5],b:[tgt.s,tgt.u+(random()-.5)*j,tgt.v+(random()-.5)*j],t:0,T:max(.05,(tgt.s-pl.s)/900),hit});
   if(TRC.length>NT_)TRC.shift();
-  if(hit){tgt.hp--;tgt.hitT=1.1;if(tgt.hp<=0){kill(tgt,tgt.k==='d'?'撃墜！':'砲台破壊！');break}}}
+  if(hit){tgt.hp--;tgt.hitT=1.1;if(tgt.hp<=0){kill(tgt,tgt.k==='d'?'撃墜！':tgt.k==='b'?'〈運び屋〉撃墜！':'砲台破壊！');break}}}
   if(random()<.35)tone(1400,600,.03,.02,'square')}else pl.gunT=0;
  for(let i=TRC.length-1;i>=0;i--){const t=TRC[i];t.t+=dt;if(t.t>=t.T){if(t.hit){loc(t.b[0],t.b[1],t.b[2],W);for(let k=0;k<3;k++)sparks.emit(W,(random()-.5)*14,random()*8,(random()-.5)*14,.3)}TRC.splice(i,1)}}
 }
 function drawCombat(dt){
  for(const e of EN){if(e.k==='d'){if(!e.alive)continue;frame(e.s,F2);e.mesh.position.copy(F2.p).addScaledVector(F2.r,e.u).addScaledVector(F2.u,e.v);
    NT.copy(F2.t).negate();M4.makeBasis(F2.r,F2.u,NT);e.mesh.quaternion.setFromRotationMatrix(M4);e.mesh.rotateZ(clamp(-e.vu*.03,-1,1))}
-  else if(e.alive&&abs(e.s-pl.s)<420){e.head.lookAt(ship.g.position);if(e.light)e.light.visible=e.k==='v'?e.cyc%2.3<.95:(e.locking?(clock*(e.lock>1.2?12:5)%1<.5):true)}}
+  else if(e.k!=='b'&&e.alive&&abs(e.s-pl.s)<420){e.head.lookAt(ship.g.position);if(e.light)e.light.visible=e.k==='v'?e.cyc%2.3<.95:(e.locking?(clock*(e.lock>1.2?12:5)%1<.5):true)}}
  let n=0;for(const b of BUL){if(n>=NB)break;loc(b.s,b.u,b.v,W).toArray(bulP,n*6);loc(b.s-b.vs*.03,b.u-b.vu*.03,b.v-b.vv*.03,W).toArray(bulP,n*6+3);n++}
  bulP.fill(0,n*6);bulG.attributes.position.needsUpdate=true;bulG.setDrawRange(0,n*2);
  n=0;for(const t of TRC){const f=t.t/t.T,f2=max(0,f-.25);
@@ -418,9 +493,98 @@ function drawCombat(dt){
  trcG.attributes.position.needsUpdate=true;trcG.setDrawRange(0,n*2);
  for(const m of MIS){if(!m.mesh)continue;loc(m.s,m.u,m.v,m.mesh.position);loc(m.s+m.sp*.05,m.u+m.vu*.05,m.v+m.vv*.05,W);m.mesh.lookAt(W);m.mesh.rotateY(PI)}
  for(const b of booms){if(b.t>=.7){b.m.visible=false;continue}b.t+=dt;b.m.scale.setScalar(b.size*(.3+b.t*4));b.m.material.opacity=max(0,1-b.t/.7);b.m.material.color.setHSL(.09-b.t*.1,1,.6-b.t*.3)}
- smoke.step(dt,-3);
+ smoke.step(dt,-3);flarePts.step(dt,25);drawBoss();
  ship.muzzle.visible=pl.muz>.3;ship.muzzle.scale.setScalar(.6+random()*.8);
 }
+
+// ---------- story layer: radio, boss, mines, flares, music, score, medals, save
+const SPK={'ミナト':'#72f5ff','カガリ':'#ffb36b','ヘイズ':'#ff5a5a'};
+const EVL={missile:['カガリ','後ろからミサイル！ 引きつけて、ギリギリで変形して横へ跳べ。フレアもあるぞ'],evade:['カガリ','いいぞ、それが〈スカイウェイク〉の本当の使い方だ'],
+ low:['ミナト','シールド残りわずか！ 無理しないで'],flare:['カガリ','フレアは3発きりだ、大事に使え'],firstkill:['ミナト','撃墜確認！ その調子'],
+ boss50:['ヘイズ','積荷ヲ……守レ……'],bosskill:['カガリ','やったな、ウェイク！ 〈運び屋〉撃墜だ！'],hover:['ミナト','変形した！ ホバー形態は遅いけど、横に速く動ける'],
+ crash3:['カガリ','落ち着け。速さより、まず生き残れ'],bossrun:['ミナト','〈運び屋〉が加速してる……逃がさないで！']};
+let RQ=[],rCur=null,rT=0,rIdx=0,evDone={};
+function radio(who,text){RQ.push({who,text})}
+function radioEv(k){if(evDone[k])return;evDone[k]=1;radio(...EVL[k])}
+function radioStep(dt){
+ let got=null;while(rIdx<AR.radio.length&&pl.s>=AR.radio[rIdx][0]){got=AR.radio[rIdx];rIdx++}if(got)radio(got[1],got[2]);if(RQ.length>2)RQ.splice(0,RQ.length-2);
+ const box=$('radio');
+ if(!rCur&&RQ.length){rCur=RQ.shift();rT=0;box.firstChild.textContent=rCur.who;box.firstChild.style.color=SPK[rCur.who]||'#fff';box.classList.toggle('enemy',rCur.who==='ヘイズ');
+  tone(1500,1500,.035,.04,'square');setTimeout(()=>tone(1900,1900,.035,.04,'square'),70)}
+ if(rCur){rT+=dt;const n=min(rCur.text.length,floor(rT*26));box.lastChild.textContent=rCur.text.slice(0,n);box.style.opacity=1;
+  if(rT>1.6+rCur.text.length/14||(RQ.length&&rT>1.2+rCur.text.length/26)){rCur=null;box.style.opacity=0}}}
+
+// boss: a heavy transport drone that flies ahead and lays mines
+let BOSS=null;const MINES=[];
+if(AR.boss){const g=new THREE.Group(),add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+ add(new THREE.BoxGeometry(5,2.2,11),eMat.body);add(new THREE.BoxGeometry(3.4,1.6,6),eMat.dark,0,-1.6,1);
+ const wing=new THREE.Shape([new THREE.Vector2(0,-3),new THREE.Vector2(9,1.5),new THREE.Vector2(9,3),new THREE.Vector2(0,3.5)]);
+ for(const sd of[-1,1]){const w=add(new THREE.ExtrudeGeometry(wing,{depth:.35,bevelEnabled:false}).rotateX(PI/2),eMat.body,0,.4,0);w.scale.x=sd;
+  for(const x of[3.5,6.5]){add(new THREE.CylinderGeometry(.8,.9,3,10).rotateX(PI/2),eMat.dark,sd*x,0,1.5);const gl=add(new THREE.SphereGeometry(.75,10,8),eMat.glow,sd*x,0,3.2);gl.scale.z=1.6}
+  add(new THREE.SphereGeometry(.3,8,6),eMat.hot,sd*9,.4,2.5)}
+ add(new THREE.SphereGeometry(.5,10,8),eMat.hot,0,.6,-5.6);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.15,6,24),eMat.hot);ring.position.set(0,-1.6,4.2);g.add(ring);
+ g.scale.setScalar(1.7);g.visible=false;scene.add(g);
+ BOSS={k:'b',mesh:g,ring,hp:AR.boss.hp,max:AR.boss.hp};EN.push(BOSS);HP.b=AR.boss.hp}
+const mineMeshes=[];for(let i=0;i<16;i++){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,0),eMat.dark));
+ const l=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),eMat.hot);g.add(l);const gl=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),eMat.glow);gl.material=gl.material.clone();gl.material.color.set(0xff3020);gl.material.opacity=.45;g.add(gl);
+ g.visible=false;scene.add(g);mineMeshes.push(g)}
+function bossStep(dt,s0,u0,v0){const e=BOSS;if(!e)return;
+ if(!e.alive&&!e.done&&pl.s>=AR.boss.at-160){Object.assign(e,{alive:true,s:pl.s+170,u:0,v:14,sp:pl.speed,age:0,mine:1.5,gun:2,hitT:0});e.mesh.visible=true;$('bossbar').style.display='block'}
+ if(!e.alive)return;e.age+=dt;e.hitT-=dt;const gap=e.s-pl.s,w=sv(e.s,1);
+ let tsp=gap>90?pl.speed*.8:gap<40?pl.speed*1.25:pl.speed*(gap<55?1.06:.98);if(e.s>FIN-700){tsp=max(tsp,200);radioEv('bossrun')}
+ e.sp+=(tsp-e.sp)*min(1,dt*1.5);e.s+=e.sp*dt;
+ const tu=sin(e.age*.38)*w*.38;e.u+=(tu-e.u)*min(1,dt*.9);e.v+=((13+4*sin(e.age*.5))-e.v)*min(1,dt*.8);
+ e.mine-=dt;if(e.mine<=0&&gap<160){e.mine=e.hp<e.max*.5?.9:1.4;const m=mineMeshes.find(m=>!m.visible);
+  if(m){MINES.push({s:e.s-6,u:e.u+(random()-.5)*6,v:e.v-2,mesh:m,vv:-6});m.visible=true;tone(300,180,.12,.06,'triangle')}}
+ e.gun-=dt;if(e.gun<0&&gap<150){if(e.gun>-1){e.fire=(e.fire||0)-dt;while(e.fire<=0){e.fire+=1/8;shootFrom(e.s-6,e.u,e.v-1)}}else e.gun=e.hp<e.max*.5?1.8:3}
+ if(e.hp<e.max*.5){radioEv('boss50');loc(e.s+5,e.u,e.v,W);if(random()<.7)smoke.emit(W,(random()-.5)*3,2,(random()-.5)*3,2)}
+ if(e.s>FIN-30){e.alive=false;e.done=true;e.mesh.visible=false;pl.bossEsc=true;pop('〈運び屋〉が逃げた…');$('bossbar').style.display='none'}
+ for(let i=MINES.length-1;i>=0;i--){const m=MINES[i];m.v=max(WATER+2,m.v+m.vv*dt);m.vv*=1-dt*1.5;
+  const b0=m.s-s0,b1=m.s-pl.s;if(b0>0&&b1<=0){const f=b0/(b0-b1),pu=lerp(u0,pl.u,f),pv=lerp(v0,pl.v,f);if(hypot(m.u-pu,m.v-pv)<2.9){pl.hits++;hurt(14,'機雷に接触');loc(m.s,m.u,m.v,W);boom(W,4);m.mesh.visible=false;MINES.splice(i,1);continue}}
+  if(pl.s>m.s+30){m.mesh.visible=false;MINES.splice(i,1)}}}
+function drawBoss(){const e=BOSS;if(e&&e.alive){frame(e.s,F2);e.mesh.position.copy(F2.p).addScaledVector(F2.r,e.u).addScaledVector(F2.u,e.v);NT.copy(F2.t).negate();M4.makeBasis(F2.r,F2.u,NT);
+  e.mesh.quaternion.setFromRotationMatrix(M4);e.mesh.rotateZ(sin(e.age*.38)*-.15);e.ring.rotation.z+=.1;$('bossbar').firstChild.style.width=(e.hp/e.max*100)+'%'}
+ for(const m of MINES){loc(m.s,m.u,m.v,m.mesh.position);m.mesh.rotation.y+=.05;m.mesh.children[1].visible=(clock*4)%1<.6}}
+
+// flares: decoys that pull every missile behind you
+const flarePts=new Pool(120,0xfff0c0,1.4,1);
+function flare(){if(state!=='play'||pl.flares<=0||pl.dead||pl.flareCD>0)return;pl.flares--;pl.flareCD=.6;radioEv('flare');
+ ship.g.getWorldPosition(W);frame(pl.s,F2);
+ for(let i=0;i<14;i++){const sd=i%2?1:-1;flarePts.emit(W,F2.r.x*sd*(8+random()*10)-F2.t.x*30+F2.u.x*(-4-random()*8),F2.r.y*sd*(8+random()*10)-F2.t.y*30+(-4-random()*8),F2.r.z*sd*(8+random()*10)-F2.t.z*30,1.6)}
+ tone(900,300,.25,.12,'sawtooth');tone(2000,600,.2,.06);
+ for(const m of MIS)if(m.s<pl.s&&pl.s-m.s<320&&random()<.92)m.decoy={s:pl.s-8,u:pl.u+(random()-.5)*12,v:pl.v-5}}
+
+// music: a small step sequencer, intensity follows the fight
+const mus={on:true,next:0,step:0,timer:null,gain:null};try{mus.on=localStorage.getItem('skywake3d-music')!=='off'}catch{}
+const mtof=n=>440*2**((n-69)/12);
+function mNote(n,t,dur,type,vol,cut){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=mtof(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ if(cut){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;o.connect(f).connect(g)}else o.connect(g);g.connect(mus.gain);o.start(t);o.stop(t+dur+.02)}
+function mNoise(t,dur,vol,hp){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type=hp?'highpass':'bandpass';f.frequency.value=hp||1800;
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(mus.gain);s.start(t,random()*1.5);s.stop(t+dur+.02)}
+function mKick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.connect(g).connect(mus.gain);o.start(t);o.stop(t+.3)}
+function playStep(i,t){const bar=(i>>4)%4,s=i%16,root=AR.music.root+AR.music.prog[bar];
+ const inten=state!=='play'?0:(BOSS&&BOSS.alive)?2:(EN.some(e=>e.alive&&e.s-pl.s<320&&e.s-pl.s>-40)||MIS.length)?1:0;
+ if(state==='play'){if(s%4===0)mKick(t);if(s%8===4)mNoise(t,.16,.35);if(s%2===1)mNoise(t,.04,.12,7000)}
+ if([0,3,6,8,11,14].includes(s))mNote(root,t,.16,'sawtooth',.32,state==='play'?900:500);
+ if(s===0)for(const k of[12,15,19])mNote(root+k,t,2.2,'triangle',.05);
+ if(inten>=1&&s%2===0)mNote(root+24+[0,3,7,12,7,3,10,7][(i>>1)%8],t,.11,'square',.05,2400);
+ if(inten>=2&&s%4===2)mNote(root+36+[0,3,7,10][(i>>2)%4],t,.08,'sawtooth',.04,3000)}
+function musicTick(){if(!ac||!mus.gain)return;const spb=60/AR.music.bpm/4;if(mus.next<ac.currentTime)mus.next=ac.currentTime+.05;
+ while(mus.next<ac.currentTime+.15){playStep(mus.step,mus.next);mus.next+=spb;mus.step++}}
+function musicOn(){if(!ac)return;if(!mus.gain){mus.gain=ac.createGain();mus.gain.gain.value=0;mus.gain.connect(ac.destination);mus.timer=setInterval(musicTick,30)}
+ mus.gain.gain.setTargetAtTime(mus.on?.15:0,ac.currentTime,.4)}
+
+// score, rank, medals, save
+let SAVE={};try{SAVE=JSON.parse(localStorage.getItem('skywake3d-save')||'{}')}catch{}
+const saveIt=()=>{try{localStorage.setItem('skywake3d-save',JSON.stringify(SAVE))}catch{}};
+const RANKS=MI===1?[9000,6500,4000]:[13000,9500,6000];
+function scoreOf(dead){const turretsLeft=EN.filter(e=>(e.k==='v'||e.k==='m')&&e.alive).length,bossK=BOSS&&BOSS.done&&!pl.bossEsc&&BOSS.hp<=0;
+ const parts=[['撃破',pl.kills*300],['NEAR MISS',pl.nears*60],['ミサイル回避',(pl.mev||0)*400],['シールド',round(pl.shield)*15],['タイム',dead?0:max(0,round((AR.L/150+8-pl.t)*80))],
+  ['〈運び屋〉撃墜',bossK?4000:0],['激突',-pl.crashes*150]].filter(p=>p[1]);
+ const total=max(0,parts.reduce((a,p)=>a+p[1],0)),rank=dead?'—':total>=RANKS[0]?'S':total>=RANKS[1]?'A':total>=RANKS[2]?'B':'C';
+ const got={clear:!dead,turrets:!dead&&turretsLeft===0,nocrash:!dead&&pl.crashes===0,evade:(pl.mev||0)>=3,rankS:rank==='S',boss:!!bossK,kills10:pl.kills>=10};
+ return {parts,total,rank,got,bossK}}
 
 // ---------- post processing (bloom; switched off automatically on slow devices)
 let composer=null;
@@ -428,9 +592,9 @@ try{composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,
  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.28,.35,.95));composer.addPass(new OutputPass())}catch(e){composer=null}
 
 // ---------- audio
-let ac,windF,windG,scrG,eng,engG;
+let noiseBuf,ac,windF,windG,scrG,eng,engG;
 function audio(){if(ac){ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
- const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;
+ const buf=noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;
  const src=()=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.start();return s};
  windF=ac.createBiquadFilter();windF.type='bandpass';windF.Q.value=.6;windG=ac.createGain();windG.gain.value=0;src().connect(windF).connect(windG).connect(ac.destination);
  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2400;scrG=ac.createGain();scrG.gain.value=0;src().connect(hp).connect(scrG).connect(ac.destination);
@@ -456,23 +620,39 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])hb.addEventLis
 addEventListener('contextmenu',e=>e.preventDefault());
 
 // ---------- game state
-let state='title',pl,si0=0,sectIdx=-1,popT=0,warnT=0,flashT=0;
-let best=0;try{best=+localStorage.getItem('skywake3d-best3')||0}catch{}
+let cardT=0,state='title',pl,si0=0,sectIdx=-1,popT=0,warnT=0,flashT=0;
 const fmt=t=>floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
-$('best').textContent=best?'ベスト '+fmt(best):'';
-function reset(){pl={s:30,u:0,v:4,vu:0,vv:0,speed:60,E:.5,t:0,cd:0,wcd:0,near:false,chain:0,maxChain:0,nears:0,crashes:0,slow:0,slowCD:0,shake:0,boost:false,bank:0,drift:0,closeness:0,m:0,hv:false,kick:0,shield:100,regenT:0,dead:false,kills:0,hits:0,gunT:0,muz:0,tgt:null,room:9};si0=0;sectIdx=-1;tutDone={};for(const o of SP)o.warned=false;resetCombat()}
+function reset(){pl={s:30,u:0,v:4,vu:0,vv:0,speed:60,E:.5,t:0,cd:0,wcd:0,near:false,chain:0,maxChain:0,nears:0,crashes:0,slow:0,slowCD:0,shake:0,boost:false,bank:0,drift:0,closeness:0,m:0,hv:false,kick:0,shield:100,regenT:0,dead:false,kills:0,hits:0,gunT:0,muz:0,tgt:null,room:9,flares:3,flareCD:0,mev:0,mhit:0,bossEsc:false};si0=0;sectIdx=-1;tutDone={};RQ=[];rCur=null;rIdx=0;evDone={};$('radio').style.opacity=0;$('bossbar').style.display='none';cardT=0;for(const o of SP)o.warned=false;resetCombat()}
 reset();
-function start(){audio();reset();state='play';warn('左右で傾けて曲がる — 離すと水平に戻る');$('title').hidden=true;$('end').hidden=true;$('hud').style.display='block';if(coarse){bb.style.display='block';hb.style.display='block'}}
-$('go').onclick=start;$('again').onclick=start;
+function start(){audio();musicOn();reset();state='play';$('title').hidden=true;$('end').hidden=true;$('brief').hidden=true;$('hud').style.display='block';if(coarse){bb.style.display='block';hb.style.display='block';$('flare').style.display='block'}
+ $('card').firstChild.textContent=AR.code+'　'+AR.sub;$('card').lastChild.textContent=AR.name;cardT=3}
+function renderMissions(){const box=$('missions');box.innerHTML='';AREAS.forEach((a,i)=>{const sd=SAVE[a.id]||{},locked=i>0&&!(SAVE[AREAS[i-1].id]||{}).clear&&a.id!==MI;
+  const b=document.createElement('button');b.className='mcard'+(locked?' locked':'');const pips=a.medals.map(m=>sd.medals?.[m[0]]?'★':'☆').join('');
+  b.innerHTML=`<small>${a.code}</small><b>${a.name}<em>${a.sub}</em></b><span>${locked?'前のミッションをクリアで解放':sd.rank?`ランク ${sd.rank}　${sd.score} 点　${pips}`:'未クリア　'+pips}</span>`;
+  if(!locked)b.onclick=()=>{if(a.id!==MI)location.href='?m='+a.id+'&go=1';else showBrief()};box.appendChild(b)})}
+function showBrief(){$('title').hidden=true;$('end').hidden=true;$('brief').hidden=false;$('bcode').textContent=AR.code+'　'+AR.sub;$('bname').textContent=AR.name;$('btext').innerHTML=AR.brief;$('bgoals').innerHTML=AR.goals.map(g=>'<li>'+g+'</li>').join('')}
+const toTitle=()=>{$('brief').hidden=true;$('end').hidden=true;$('title').hidden=false;renderMissions()};
+$('bgo').onclick=start;$('bback').onclick=toTitle;$('again').onclick=start;$('tosel').onclick=toTitle;$('next').onclick=()=>{location.href='?m='+(MI+1)+'&go=1'};
+$('howbtn').onclick=()=>{$('how').hidden=!$('how').hidden};
+const musLabel=()=>$('musbtn').textContent='音楽 '+(mus.on?'ON':'OFF');musLabel();$('musbtn').onclick=()=>{mus.on=!mus.on;try{localStorage.setItem('skywake3d-music',mus.on?'on':'off')}catch{}musLabel();if(ac&&mus.gain)mus.gain.gain.setTargetAtTime(mus.on?.15:0,ac.currentTime,.2)};
+$('flare').addEventListener('pointerdown',e=>{e.stopPropagation();flare()});
+renderMissions();if(QS.get('go'))showBrief();
 function pop(t){$('pop').textContent=t;popT=.9}
 function warn(t){$('warn').textContent=t;warnT=1.2}
 function crash(why){if(pl.cd>0)return;pl.cd=.75;pl.speed*=.6;pl.chain=0;pl.crashes++;hurt(12,'激突 — '+why);pl.shake=.8;flashT=.45;tone(140,28,.45,.6);tone(90,40,.3,.3,'square');
  ship.g.getWorldPosition(P);for(let i=0;i<40;i++)sparks.emit(P,(random()-.5)*40,random()*25,(random()-.5)*40,.6)}
-function finish(dead){if(state!=='play')return;state='end';$('hud').style.display='none';bb.style.display='none';hb.style.display='none';$('mark').style.display='none';$('ret').style.display='none';
- const rec=!dead&&(!best||pl.t<best);if(rec){best=pl.t;try{localStorage.setItem('skywake3d-best3',best)}catch{}}
- $('endh').textContent=dead?'撃墜された':'GOAL';
- $('res').innerHTML=(dead?`到達 <b>${round(pl.s/FIN*100)}%</b>`:`タイム <b>${fmt(pl.t)}</b>${rec?'　ベスト更新！':best?'　（ベスト '+fmt(best)+'）':''}`)+`<br>撃墜 <b>${pl.kills}</b> / ${EN.length}　シールド残り <b>${round(pl.shield)}%</b><br>NEAR MISS <b>${pl.nears}</b>　被弾 <b>${pl.hits}</b>　激突 <b>${pl.crashes}</b>`;
- $('end').hidden=false;$('best').textContent='ベスト '+fmt(best)}
+function finish(dead){if(state!=='play')return;state='end';$('hud').style.display='none';bb.style.display='none';hb.style.display='none';$('flare').style.display='none';$('mark').style.display='none';$('ret').style.display='none';$('card').style.opacity=0;
+ if(ac&&mus.gain)mus.gain.gain.setTargetAtTime(mus.on?.06:0,ac.currentTime,.5);
+ const r=scoreOf(dead),sd=SAVE[AR.id]||(SAVE[AR.id]={medals:{}}),newM=[];sd.medals=sd.medals||{};
+ for(const [id,name] of AR.medals)if(r.got[id]&&!sd.medals[id]){sd.medals[id]=1;newM.push(id)}
+ const rec=!dead&&(!sd.best||pl.t<sd.best);if(rec)sd.best=pl.t;const hi=!dead&&r.total>(sd.score||0);if(hi){sd.score=r.total;sd.rank=r.rank}if(!dead)sd.clear=true;saveIt();
+ $('endh').textContent=dead?'撃墜された':'MISSION COMPLETE';$('rank').textContent=r.rank;$('rank').className='r'+r.rank;
+ $('score').innerHTML=r.parts.map(p=>`<span>${p[0]} <b>${p[1]>0?'+':''}${p[1]}</b></span>`).join('')+`<div class="tot">合計 <b>${r.total}</b>${hi?'　ハイスコア！':''}</div>`;
+ $('medals').innerHTML=AR.medals.map(([id,name])=>`<span class="${sd.medals[id]?'on':''}${newM.includes(id)?' new':''}">${sd.medals[id]?'★':'☆'} ${name}${newM.includes(id)?' NEW':''}</span>`).join('');
+ $('story').innerHTML=dead?AR.debrief.fail:(AR.boss&&!r.bossK?AR.debrief.escaped:AR.debrief.ok);$('next').hidden=dead||MI>=AREAS.length;
+ const best=sd.best||0;
+ $('res').innerHTML=(dead?`到達 <b>${round(pl.s/FIN*100)}%</b>`:`タイム <b>${fmt(pl.t)}</b>${rec?'　ベスト更新！':best?'　（ベスト '+fmt(best)+'）':''}`)+`　撃墜 <b>${pl.kills}</b> / ${EN.length}　シールド残り <b>${round(pl.shield)}%</b>　NEAR MISS <b>${pl.nears}</b>　被弾 <b>${pl.hits}</b>　激突 <b>${pl.crashes}</b>`;
+ $('end').hidden=false}
 
 function update(rdt){
  const s0=pl.s,u0=pl.u,v0=pl.v;pl.slow-=rdt;pl.slowCD-=rdt;const dt=rdt*(pl.slow>0?.45:1);pl.t+=dt;pl.cd-=dt;pl.wcd-=dt;
@@ -484,7 +664,7 @@ function update(rdt){
  pl.m=clamp(pl.m+(hv?1:-1)*dt*7,0,1);pl.kick-=dt;
  pl.boost=(touchBoost||keys.has('Space'))&&pl.E>.02&&pl.m<.3;
  pl.E=clamp(pl.E+(pl.boost?-.3:.02)*dt,0,1);
- const target=pl.m>.5?52:(150+35*pl.s/L)*(pl.boost?1.55:1)*lerp(.4,1,smooth(pl.t/1.5));
+ const target=pl.dead?40:pl.m>.5?52:(150+35*pl.s/L)*(pl.boost?1.55:1)*lerp(.4,1,smooth(pl.t/1.5));
  pl.speed+=(target-pl.speed)*min(1,dt*(pl.m>.5?3.6:pl.speed<target?(pl.kick>0?2.6:.9):1.6));
  // bank-to-turn: the stick sets a bank angle, the bank sets the sideways pull; release levels the wings
  pl.bank+=(ix-pl.bank)*min(1,dt*6);
@@ -509,8 +689,9 @@ function update(rdt){
  pl.closeness=clamp(1-c/2.6,0,1);pl.room=c;
  const si=sect(pl.s),nx=sect(pl.s+330);$('sect').textContent=SECT[si][5];
  if(nx!==sectIdx){sectIdx=nx;if(nx){warn('まもなく　'+SECT[nx][5]);tone(520,780,.12,.08,'square')}}
- combat(dt,s0,u0,v0);
- if(pl.s>=FIN)finish(false);
+ combat(dt,s0,u0,v0);bossStep(dt,s0,u0,v0);pl.flareCD-=dt;if(keys.has('KeyF')&&!pl.fk)flare();pl.fk=keys.has('KeyF');
+ if(pl.shield<30&&!pl.dead)radioEv('low');if(pl.crashes>=3)radioEv('crash3');if(pl.m>.5)radioEv('hover');
+ if(pl.s>=FIN&&!pl.dead)finish(false);
 }
 function attract(dt){pl.s+=110*dt;pl.u+=(0-pl.u)*dt;pl.v+=(5-pl.v)*dt;pl.vu=pl.vv=0;pl.bank*=.9;pl.speed=110;pl.boost=false;pl.closeness=0;pl.m=0;if(pl.s>L-900)pl.s=200}
 
@@ -540,7 +721,8 @@ function render(dt){clock+=dt;
   frame(o.s,F2);tmp.copy(F2.p).addScaledVector(F2.r,o.u).addScaledVector(F2.u,o.v);tmp.toArray(lineP,i*6);tmp.addScaledVector(F2.t,-len);tmp.toArray(lineP,i*6+3)}
  lineG.attributes.position.needsUpdate=true;lineM.opacity=clamp((pl.speed-90)/300,.06,.55);
  for(let i=0;i<ND;i++){const o=DS_[i];if(o.s<pl.s-10||o.s>pl.s+220)spawnLine(o,pl.s+20+random()*190);
-  frame(o.s,F2);tmp.copy(F2.p).addScaledVector(F2.r,o.u).addScaledVector(F2.u,o.v+sin(clock+i)*.4);tmp.toArray(dustP,i*3)}
+  frame(o.s,F2);tmp.copy(F2.p).addScaledVector(F2.r,o.u+(TH.fall?sin(clock*.7+i)*1.5:0)).addScaledVector(F2.u,TH.fall?WATER+((o.v-WATER-clock*6+i*7)%50+50)%50:o.v+sin(clock+i)*.4);tmp.toArray(dustP,i*3)}
+ skyMat.uniforms.time.value=clock;
  dustG.attributes.position.needsUpdate=true;
  sparks.step(dt,30);spray.step(dt,40);vapor.step(dt,0);drawCombat(dt);
  if(ac){const t=ac.currentTime,sp=pl.speed/250;windF.frequency.setTargetAtTime(300+pl.speed*5,t,.05);windG.gain.setTargetAtTime(state==='play'?.03+sp*.18:0,t,.08);
@@ -563,8 +745,9 @@ function hud(rdt){
  if(hit){frame(hit.s,F2);tmp.copy(F2.p).addScaledVector(F2.r,hit.side*(wside(hit.s,pl.v,hit.side)+1)).addScaledVector(F2.u,pl.v).project(camera);
   if(tmp.z<1){mk.style.display='block';mk.style.left=(tmp.x+1)/2*innerWidth+'px';mk.style.top=(1-tmp.y)/2*innerHeight+'px';if(!hit.warned){hit.warned=true;tone(880,660,.12,.1,'square')}}else mk.style.display='none'}
  else mk.style.display='none';
- $('shield').firstChild.style.width=pl.shield+'%';$('shield').firstChild.style.background=pl.shield<30?'#ff4a32':'#72f5ff';$('kills').textContent='撃墜 '+pl.kills;
- $('form').style.opacity=pl.m>.5?1:0;
+ $('shield').firstChild.style.width=pl.shield+'%';$('shield').firstChild.style.background=pl.shield<30?'#ff4a32':'#72f5ff';$('kills').textContent='撃墜 '+pl.kills+'　FLARE ×'+pl.flares;
+ $('form').style.opacity=pl.m>.5?1:0;radioStep(rdt);$('fcount').textContent='×'+pl.flares;$('flare').classList.toggle('empty',pl.flares<=0);
+ cardT=max(0,cardT-rdt);$('card').style.opacity=min(1,cardT*1.2)*min(1,(3-cardT)*3);
  const rt=$('ret');if(pl.tgt){loc(pl.tgt.s,pl.tgt.u,pl.tgt.v,tmp).project(camera);if(tmp.z<1){rt.style.display='block';rt.style.left=(tmp.x+1)/2*innerWidth+'px';rt.style.top=(1-tmp.y)/2*innerHeight+'px'}else rt.style.display='none'}else rt.style.display='none';
  let mg=1e9;for(const m of MIS)if(m.s<pl.s)mg=min(mg,pl.s-m.s);const mw=$('mwarn');
  if(mg<1e9){mw.textContent=mg<70?'ミサイル至近 — 今だ、変形して横へ！':'MISSILE ▼ 後方 '+round(mg)+'m';mw.style.opacity=(clock*(mg<70?10:4))%1<.6?1:.25;pl.mbeep=(pl.mbeep||0)-rdt;if(pl.mbeep<=0){pl.mbeep=clamp(mg/250,.08,.5);tone(1200,1200,.05,.06,'square')}}
@@ -584,6 +767,6 @@ function loop(now){requestAnimationFrame(loop);const rdt=min(.05,(now-last)/1000
  if(composer)composer.render();else renderer.render(scene,camera)}
 $('loading').remove();
 requestAnimationFrame(loop);
-window.__sky={EN,MIS,BUL,get pl(){return pl},get state(){return state},start,inp,SP,weff,wside,spurAt,sect,SECT,update,frame,F,get level(){return level}};
+window.__sky={EN,MIS,BUL,L,MINES,flare,get pl(){return pl},get state(){return state},start,inp,SP,weff,wside,spurAt,sect,SECT,update,frame,F,get level(){return level}};
 </script>
 </body></html>
