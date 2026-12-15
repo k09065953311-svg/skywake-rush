@@ -52,6 +52,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3a22,#ffb04a)}#bossbar:before{content:attr(data-n);position:absolute;top:-17px;left:0;font:900 12px sans-serif;color:#ffb0a0;text-shadow:0 1px 3px #000}
 #flare{position:fixed;right:max(44px,env(safe-area-inset-right));bottom:162px;width:80px;height:80px;border-radius:50%;border:2px solid #ffe6a8;background:#8a5a12cc;color:#fff;font:900 14px/1.1 Arial;display:none}
 #flare.empty{opacity:.35}
+#pbtn{position:fixed;right:max(16px,env(safe-area-inset-right));top:40px;width:44px;height:44px;border-radius:50%;border:2px solid #ffffff88;background:#0006;color:#fff;font:900 15px Arial;display:none;z-index:3}
 #card{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0}#card small{font:900 14px Arial;letter-spacing:.5em;color:#72f5ff;text-shadow:0 1px 4px #000}#card b{display:block;font:italic 900 46px "Hiragino Sans","Yu Gothic",sans-serif;text-shadow:0 2px 14px #000}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 58%,#0006 100%)}
 .tbox,.bbox,.ebox{max-width:min(92vw,720px)}
@@ -89,6 +90,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div class="row"><button id="musbtn" class="sm">音楽 ON</button><button id="howbtn" class="sm">操作説明</button></div>
 <p id="how" hidden>画面左をドラッグ：傾けて曲がる（離すと水平に戻る）<br>BOOST：加速　変形（長押し）：ホバー形態 — 急減速・真横へスライド・素早く上昇・機銃の狙いが広がる<br>FLARE：後ろのミサイルをそらす（3発）　機銃は前方の敵へ自動で撃つ<br>PC：矢印・WASD で操縦／Space 加速／Shift・C 変形／F フレア</p>
 </div></div>
+<div class="panel" id="pause" hidden><div><h1>PAUSE</h1><div class="row"><button id="resume">再開</button><button id="pretry" class="sm">やり直す</button><button id="pquit" class="sm">ミッション選択</button></div></div></div>
+<button id="pbtn" aria-label="一時停止">II</button>
 <div class="panel" id="brief" hidden><div class="bbox"><small id="bcode"></small><h2 id="bname"></h2><p id="btext"></p><ul id="bgoals"></ul><div class="row"><button id="bgo">出撃</button><button id="bback" class="sm">戻る</button></div></div></div>
 <div class="panel" id="end" hidden><div class="ebox"><h1 id="endh">GOAL</h1><div class="erow"><div id="rank"></div><div id="score"></div></div><p id="res"></p><div id="medals"></div><p id="story"></p>
 <div class="row"><button id="again">もう一度</button><button id="next">次のミッション</button><button id="tosel" class="sm">ミッション選択</button></div></div></div>
@@ -436,7 +439,7 @@ function resetCombat(){for(const e of EN){e.hp=HP[e.k];e.alive=e.k==='v'||e.k===
 function kill(e,msg){e.alive=false;e.done=true;pl.kills++;pop(msg);radioEv('firstkill');
  if(e.k==='b'){loc(e.s,e.u,e.v,W);e.mesh.visible=false;boom(W,12);for(let i=1;i<5;i++)setTimeout(()=>{loc(e.s+(random()-.5)*10,e.u+(random()-.5)*10,e.v,W);boom(W,6)},i*160);$('bossbar').style.display='none';evDone.firstkill=1;radioEv('bosskill');return}
  if(e.k==='d'){loc(e.s,e.u,e.v,W);e.mesh.visible=false;boom(W,4)}else{e.head.visible=false;e.wreck=6;e.mesh.children[0].material=eMat.wreck;loc(e.s,e.u,e.v,W);boom(W,5)}}
-function hurt(n,why){if(pl.dead)return;pl.shield-=n;pl.regenT=3;flashT=max(flashT,min(.5,n/40));pl.shake=max(pl.shake,min(.9,n/30));
+function hurt(n,why){if(pl.dead)return;try{navigator.vibrate?.(min(220,30+n*6))}catch{}pl.shield-=n;pl.regenT=3;flashT=max(flashT,min(.5,n/40));pl.shake=max(pl.shake,min(.9,n/30));
  if(why)warn(why);if(pl.shield<=0){pl.shield=0;pl.dead=true;ship.g.getWorldPosition(W);boom(W,7);const id=runId;setTimeout(()=>{if(runId===id)finish(true)},900)}}
 function shoot(e){shootFrom(e.s,e.u-e.side*1.6,e.v)}
 function shootFrom(es,mu,ev){// vulcan: a stream aimed where you will be if you keep flying the same way
@@ -646,7 +649,7 @@ let runId=0,cardT=0,state='title',pl,si0=0,sectIdx=-1,popT=0,warnT=0,flashT=0;
 const fmt=t=>floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 function reset(){runId++;pl={s:30,u:0,v:4,vu:0,vv:0,speed:60,E:.5,t:0,cd:0,wcd:0,near:false,chain:0,maxChain:0,nears:0,crashes:0,slow:0,slowCD:0,shake:0,boost:false,bank:0,drift:0,closeness:0,m:0,hv:false,kick:0,shield:100,regenT:0,dead:false,kills:0,hits:0,gunT:0,muz:0,tgt:null,room:9,flares:3,flareCD:0,mev:0,mhit:0,bossEsc:false};si0=0;sectIdx=-1;tutDone={};RQ=[];rCur=null;rIdx=0;evDone={};$('radio').style.opacity=0;$('bossbar').style.display='none';cardT=0;for(const o of SP)o.warned=false;resetCombat()}
 reset();
-function start(){audio();musicOn();reset();state='play';$('title').hidden=true;$('end').hidden=true;$('brief').hidden=true;$('hud').style.display='block';if(coarse){bb.style.display='block';hb.style.display='block';$('flare').style.display='block'}
+function start(){audio();musicOn();reset();state='play';$('title').hidden=true;$('end').hidden=true;$('brief').hidden=true;$('hud').style.display='block';$('pbtn').style.display='block';if(coarse){bb.style.display='block';hb.style.display='block';$('flare').style.display='block'}
  $('card').firstChild.textContent=AR.code+'　'+AR.sub;$('card').lastChild.textContent=AR.name;cardT=3}
 function renderMissions(){const box=$('missions');box.innerHTML='';AREAS.forEach((a,i)=>{const sd=SAVE[a.id]||{},locked=i>0&&!(SAVE[AREAS[i-1].id]||{}).clear&&a.id!==MI;
   const b=document.createElement('button');b.className='mcard'+(locked?' locked':'');const pips=a.medals.map(m=>sd.medals?.[m[0]]?'★':'☆').join('');
@@ -660,13 +663,17 @@ $('howbtn').onclick=()=>{$('how').hidden=!$('how').hidden};
 const musLabel=()=>$('musbtn').textContent='音楽 '+(mus.on?'ON':'OFF');musLabel();$('musbtn').onclick=()=>{mus.on=!mus.on;try{localStorage.setItem('skywake3d-music',mus.on?'on':'off')}catch{}musLabel();if(ac&&mus.gain)mus.gain.gain.setTargetAtTime(mus.on?.15:0,ac.currentTime,.2)};
 $('flare').addEventListener('pointerdown',e=>{e.stopPropagation();flare()});
 renderMissions();if(QS.get('go'))showBrief();
+function pauseGame(){if(state!=='play')return;state='pause';$('pause').hidden=false;$('stick').style.display='none';stickId=null;inp.x=inp.y=0;touchBoost=touchHover=false;if(ac){mus.gain?.gain.setTargetAtTime(0,ac.currentTime,.1);windG.gain.setTargetAtTime(0,ac.currentTime,.05);engG.gain.setTargetAtTime(0,ac.currentTime,.05);scrG.gain.setTargetAtTime(0,ac.currentTime,.05)}}
+function resumeGame(){if(state!=='pause')return;$('pause').hidden=true;state='play';last=performance.now();musicOn()}
+$('pbtn').addEventListener('pointerdown',e=>{e.stopPropagation();pauseGame()});$('resume').onclick=resumeGame;$('pretry').onclick=()=>{$('pause').hidden=true;start()};$('pquit').onclick=()=>{$('pause').hidden=true;state='title';$('hud').style.display='none';$('pbtn').style.display='none';bb.style.display=hb.style.display=$('flare').style.display='none';$('mark').style.display=$('ret').style.display='none';toTitle()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){state==='pause'?resumeGame():pauseGame()}});
 function pop(t){$('pop').textContent=t;popT=.9}
 function warn(t){$('warn').textContent=t;warnT=1.2}
 function crash(why){if(pl.cd>0)return;pl.cd=.75;pl.speed*=.6;pl.chain=0;pl.crashes++;hurt(12,'激突 — '+why);pl.shake=.8;flashT=.45;tone(140,28,.45,.6);tone(90,40,.3,.3,'square');
  ship.g.getWorldPosition(P);for(let i=0;i<40;i++)sparks.emit(P,(random()-.5)*40,random()*25,(random()-.5)*40,.6)}
 let outroT=0;
-function finish(dead){if(state!=='play')return;if(!dead&&!window.__fast){state='outro';outroT=0;$('hud').style.display='none';bb.style.display='none';hb.style.display='none';$('flare').style.display='none';$('mark').style.display='none';$('ret').style.display='none';pop('');tone(523,523,.25,.1,'triangle');setTimeout(()=>tone(784,784,.5,.1,'triangle'),180);return}endNow(dead)}
-function endNow(dead){state='end';$('hud').style.display='none';bb.style.display='none';hb.style.display='none';$('flare').style.display='none';$('mark').style.display='none';$('ret').style.display='none';$('card').style.opacity=0;
+function finish(dead){if(state!=='play')return;if(!dead&&!window.__fast){state='outro';$('pbtn').style.display='none';outroT=0;$('hud').style.display='none';bb.style.display='none';hb.style.display='none';$('flare').style.display='none';$('mark').style.display='none';$('ret').style.display='none';pop('');tone(523,523,.25,.1,'triangle');setTimeout(()=>tone(784,784,.5,.1,'triangle'),180);return}endNow(dead)}
+function endNow(dead){state='end';$('pbtn').style.display='none';$('pause').hidden=true;$('hud').style.display='none';bb.style.display='none';hb.style.display='none';$('flare').style.display='none';$('mark').style.display='none';$('ret').style.display='none';$('card').style.opacity=0;
  if(ac&&mus.gain)mus.gain.gain.setTargetAtTime(mus.on?.06:0,ac.currentTime,.5);
  const r=scoreOf(dead),sd=SAVE[AR.id]||(SAVE[AR.id]={medals:{}}),newM=[];sd.medals=sd.medals||{};
  for(const [id,name] of AR.medals)if(r.got[id]&&!sd.medals[id]){sd.medals[id]=1;newM.push(id)}
@@ -792,7 +799,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=min(.05,(now-last)/1000
   else if(level===3){renderer.shadowMap.enabled=false;sun.castShadow=false}}
  if(state==='play')update(rdt);else if(state==='title')attract(rdt);
  else if(state==='outro'){outroT+=rdt;pl.s+=pl.speed*.35*rdt;pl.u*=1-rdt;pl.bank*=1-rdt*3;pl.m=max(0,pl.m-rdt*4);combat(0,pl.s,pl.u,pl.v);if(outroT>2.8)endNow(false)}
- render(state==='end'?0:state==='outro'?rdt*.5:rdt);if(state==='play')hud(rdt);
+ render(state==='end'||state==='pause'?0:state==='outro'?rdt*.5:rdt);if(state==='play')hud(rdt);
  if(composer)composer.render();else renderer.render(scene,camera)}
 $('loading').remove();
 requestAnimationFrame(loop);
