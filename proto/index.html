@@ -18,6 +18,10 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #elabel{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);font:700 12px Arial;letter-spacing:.1em;color:#ffe3c4}
 #pop{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%);font:italic 900 36px Arial;color:#ffe06b;text-shadow:0 0 16px #ff6a00,0 2px 4px #000;opacity:0;white-space:nowrap}
 #warn{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-size:22px;font-weight:900;color:#ff6a4c;text-shadow:0 2px 6px #000;opacity:0;white-space:nowrap}
+#turn{position:absolute;left:50%;top:74px;transform:translateX(-50%);font:italic 900 22px Arial;color:#fff;text-shadow:0 2px 6px #000;white-space:nowrap;opacity:0}#turn.hot{color:#ffcf5a}
+#edgeL,#edgeR{position:absolute;top:0;bottom:0;width:22vw;opacity:0}#edgeL{left:0;background:linear-gradient(90deg,#ff3a1ecc,#ff3a1e00)}#edgeR{right:0;background:linear-gradient(270deg,#ff3a1ecc,#ff3a1e00)}
+#mark{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border:3px solid #ff4a2a;border-radius:50%;box-shadow:0 0 14px #ff4a2a;pointer-events:none;display:none}
+#mark:after{content:"!";position:absolute;inset:0;display:grid;place-content:center;font:900 30px Arial;color:#ff6a4a;text-shadow:0 0 6px #000}
 #flash{position:fixed;inset:0;background:#ff2a1a;opacity:0;pointer-events:none}
 #stick{position:fixed;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:2px dashed #ffffff77;display:none;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#72f5ff55;border:2px solid #dff}
@@ -35,11 +39,11 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .panel#title{background:linear-gradient(90deg,#1a0805d9,#1a080566 60%,#0000)}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:grid;position:fixed;inset:0;place-content:center;text-align:center;background:#0a0503;font:700 18px sans-serif;z-index:9;line-height:2}}
 </style></head><body>
-<div id="hud"><div id="time">0:00.0</div><div id="sect"></div><div id="spd"><b>0</b><small>km/h</small></div><div id="prog"><i></i></div><div id="elabel">BOOST</div><div id="energy"><i></i></div><div id="pop"></div><div id="warn"></div></div>
-<div id="flash"></div><div id="stick"><i></i></div><button id="boost">BOOST</button>
+<div id="hud"><div id="time">0:00.0</div><div id="sect"></div><div id="spd"><b>0</b><small>km/h</small></div><div id="prog"><i></i></div><div id="elabel">BOOST</div><div id="energy"><i></i></div><div id="turn"></div><div id="edgeL"></div><div id="edgeR"></div><div id="pop"></div><div id="warn"></div></div>
+<div id="flash"></div><div id="mark"></div><div id="stick"><i></i></div><button id="boost">BOOST</button>
 <div class="panel" id="title"><div>
 <h1>SKY<span>WAKE</span> 3D</h1>
-<p>試作版：朱の峡谷を全速で抜けるだけ。敵はいません。<br>壁・岩柱・アーチすれすれを抜けると <b>NEAR MISS</b>、加速ゲージが溜まる。<br>ぶつかると大きく失速。カーブでは外へ流されるので、自分で切り返せ。<br>操作：画面左をドラッグで操縦／右の BOOST 長押しで加速<br>PC：矢印キー・WASD で操縦、Space で加速</p>
+<p>試作版：朱の峡谷を全速で抜けるだけ。敵はいません。<br>壁・岩柱・アーチすれすれを抜けると <b>NEAR MISS</b>、加速ゲージが溜まる。<br>ぶつかると失速。カーブでは外へ流されるので、予告の矢印を見て早めに傾けろ。<br>操作：画面左をドラッグ — 左右で機体を傾けて曲がる、離すと水平に戻ってその場に留まる<br>右の BOOST 長押しで加速。赤い「!」は今の進路にある岩<br>PC：矢印キー・WASD で操縦、Space で加速</p>
 <button id="go">飛ぶ</button><small id="best"></small></div></div>
 <div class="panel" id="end" hidden><div><h1>GOAL</h1><p id="res"></p><button id="again">もう一度</button></div></div>
 <div id="rotate"><div><b style="font-size:32px;color:#72f5ff">SKYWAKE 3D</b><br>スマホを横向きにしてください</div></div>
@@ -62,7 +66,7 @@ const SECT=[
  [2400,32,1,.7,'arches','アーチ群 — 上か下か'],
  [3200,20,0,.3,'tunnel','トンネル',10],
  [3650,22,8,.65,'mix','オーバーハング'],
- [4800,38,0,1,'fast','直線 — 加速しろ'],
+ [4800,38,0,.6,'fast','直線 — 加速しろ'],
  [5600,14,5,.55,'slot','狭い割れ目'],
  [6400,26,3,.75,'arches pillars','アーチと岩柱'],
  [7400,19,0,.25,'tunnel','低いトンネル — 水面すれすれ',4],
@@ -78,7 +82,7 @@ const weff=(s,v)=>sv(s,1)+max(0,v-24)*.38-sv(s,2)*exp(-(((v-19)/8)**2));
 const DS=2,N=Math.ceil(L/DS)+40;
 const PX=new Float32Array(N*3),TX=new Float32Array(N*3),RX=new Float32Array(N*3),UX=new Float32Array(N*3),K=new Float32Array(N);
 {let x=0,y=0,z=0,yaw=0;
- for(let i=0;i<N;i++){const s=i*DS,rate=sv(s,3)*(sin(s*.0062)*.8+sin(s*.0151+1.3)*.55)/150;
+ for(let i=0;i<N;i++){const s=i*DS,rate=sv(s,3)*(sin(s*.0062)*.8+sin(s*.0151+1.3)*.55)/165;
   K[i]=rate;PX[i*3]=x;PX[i*3+1]=y;PX[i*3+2]=z;yaw+=rate*DS;x+=sin(yaw)*DS;z-=cos(yaw)*DS;y=7*sin(s*.0021)+4*sin(s*.0057+2)}
  const up=new V(0,1,0),t=new V(),r=new V(),u=new V();
  for(let i=0;i<N;i++){const a=max(i-1,0)*3,b=min(i+1,N-1)*3;
@@ -150,21 +154,27 @@ for(let i=0;i<SECT.length;i++){const ce=SECT[i][6];if(ce===undefined)continue;
 }
 // obstacles
 const OBS=[],R1=rng(42);
-for(let s=520;s<L-420;){const i=sect(s),f=SECT[i][4],w=sv(s,1);let gap=120;
+// difficulty ramp: no rocks for the first 1100 m, then sparse rocks hugging the walls, denser and more central later
+for(let s=1100;s<L-420;){const i=sect(s),f=SECT[i][4],w=sv(s,1),hard=smooth((s-1100)/6500),spread=lerp(1.7,1,hard);let gap=120;
  const pick=f==='arches pillars'?(R1()<.5?'arches':'pillars'):f==='mix'?(R1()<.5?'pillars':'hang'):f;
- if(ceilAt(s)<1e9||ceilAt(s+40)<1e9)gap=60;
- else if(pick==='pillars'){OBS.push({t:'p',s,u:(R1()<.5?-1:1)*(.15+R1()*.4)*w,r:2.6+R1()*2});gap=f==='pillars'?60+R1()*45:85}
- else if(pick==='arches'){OBS.push({t:'a',s,b:3+R1()*18});gap=150+R1()*80}
- else if(pick==='hang'){OBS.push({t:'h',s,u:(R1()*2-1)*.55*w,r:3+R1()*2.5,vt:-2+R1()*13});gap=55+R1()*45}
- else if(pick==='slot'){OBS.push({t:'h',s,u:(R1()*2-1)*.3*w,r:2.5,vt:10+R1()*10});gap=140+R1()*60}
+ if(ceilAt(s)<1e9||ceilAt(s+60)<1e9)gap=60;
+ else if(pick==='pillars'){OBS.push({t:'p',s,u:(R1()<.5?-1:1)*lerp(.45+R1()*.15,.15+R1()*.4,hard)*w,r:2.6+R1()*2});gap=(f==='pillars'?60+R1()*45:85)*spread}
+ else if(pick==='arches'){OBS.push({t:'a',s,b:lerp(10+R1()*10,3+R1()*18,hard)});gap=(150+R1()*80)*spread}
+ else if(pick==='hang'){OBS.push({t:'h',s,u:(R1()*2-1)*.55*w,r:3+R1()*2.5,vt:lerp(5+R1()*9,-2+R1()*13,hard)});gap=(55+R1()*45)*spread}
+ else if(pick==='slot'){OBS.push({t:'h',s,u:(R1()*2-1)*.3*w,r:2.5,vt:10+R1()*10});gap=(140+R1()*60)*spread}
  else if(pick==='final'){OBS.push({t:'a',s,b:6+R1()*16});gap=260}
  else gap=200;
  s+=gap}
 OBS.sort((a,b)=>a.s-b.s);
+// beacons: glowing marks that read at speed (orange = solid rock, cyan = the gap to fly through)
+const hot=new THREE.MeshBasicMaterial({color:0xff7a2a,fog:false}),gapM=new THREE.MeshBasicMaterial({color:0x72f5ff,fog:false});
 for(const o of OBS){
- if(o.t==='p')place(new THREE.Mesh(rockify(new THREE.CylinderGeometry(o.r*.9,o.r*1.25,110,7,10),.16,40),rockMat),o.s,o.u,40);
- if(o.t==='h'){const g=new THREE.ConeGeometry(o.r*1.15,80,7,8);g.rotateX(PI);place(new THREE.Mesh(rockify(g,.16,o.vt+40),rockMat),o.s,o.u,o.vt+40)}
- if(o.t==='a'){const w=2*(weff(o.s,o.b+5)+12);place(new THREE.Mesh(rockify(new THREE.BoxGeometry(w,10,12,14,3,2),.06,o.b+5),rockMat),o.s,0,o.b+5)}
+ if(o.t==='p'){place(new THREE.Mesh(rockify(new THREE.CylinderGeometry(o.r*.9,o.r*1.25,110,7,10),.16,40),rockMat),o.s,o.u,40);
+  for(const v of[-2,12,26]){const ring=place(new THREE.Mesh(new THREE.TorusGeometry(o.r*1.25+.3,.22,6,18),hot),o.s,o.u,v);ring.rotateX(PI/2)}}
+ if(o.t==='h'){const g=new THREE.ConeGeometry(o.r*1.15,80,7,8);g.rotateX(PI);place(new THREE.Mesh(rockify(g,.16,o.vt+40),rockMat),o.s,o.u,o.vt+40);
+  place(new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),hot),o.s,o.u,o.vt+1.2)}
+ if(o.t==='a'){const w=2*(weff(o.s,o.b+5)+12);place(new THREE.Mesh(rockify(new THREE.BoxGeometry(w,10,12,14,3,2),.06,o.b+5),rockMat),o.s,0,o.b+5);
+  for(const v of[o.b-.4,o.b+10.4])place(new THREE.Mesh(new THREE.BoxGeometry(w*.8,.25,.25),gapM),o.s-6.2,0,v)}
 }
 // finish gate
 const FIN=L-330;{const gm=new THREE.MeshBasicMaterial({color:0x72f5ff}),w=sv(FIN,1);
@@ -241,11 +251,11 @@ const fmt=t=>floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 $('best').textContent=best?'ベスト '+fmt(best):'';
 function reset(){pl={s:30,u:0,v:4,vu:0,vv:0,speed:60,E:.5,t:0,cd:0,wcd:0,near:false,chain:0,maxChain:0,nears:0,crashes:0,slow:0,slowCD:0,shake:0,boost:false,bank:0};oi=0;sectIdx=-1}
 reset();
-function start(){audio();reset();state='play';$('title').hidden=true;$('end').hidden=true;$('hud').style.display='block';if(coarse)bb.style.display='block'}
+function start(){audio();reset();state='play';warn('左右で傾けて曲がる — 離すと水平に戻る');$('title').hidden=true;$('end').hidden=true;$('hud').style.display='block';if(coarse)bb.style.display='block'}
 $('go').onclick=start;$('again').onclick=start;
 function pop(t){$('pop').textContent=t;popT=.9}
 function warn(t){$('warn').textContent=t;warnT=1}
-function crash(why){if(pl.cd>0)return;pl.cd=.75;pl.speed*=.5;pl.shake=.8;pl.chain=0;pl.crashes++;flashT=.45;warn('激突 — '+why);tone(140,28,.45,.6);tone(90,40,.3,.3,'square');
+function crash(why){if(pl.cd>0)return;pl.cd=.75;pl.speed*=.6;pl.shake=.8;pl.chain=0;pl.crashes++;flashT=.45;warn('激突 — '+why);tone(140,28,.45,.6);tone(90,40,.3,.3,'square');
  ship.g.getWorldPosition(P);for(let i=0;i<40;i++)sparks.emit(P,(random()-.5)*40,random()*25,(random()-.5)*40,.6)}
 function finish(){state='end';$('hud').style.display='none';bb.style.display='none';
  const rec=!best||pl.t<best;if(rec){best=pl.t;try{localStorage.setItem('skywake3d-best',best)}catch{}}
@@ -261,8 +271,11 @@ function update(rdt){
  pl.E=clamp(pl.E+(pl.boost?-.3:.02)*dt,0,1);
  const target=(150+35*pl.s/L)*(pl.boost?1.55:1)*lerp(.4,1,smooth(pl.t/1.5));
  pl.speed+=(target-pl.speed)*min(1,dt*(pl.speed<target?.9:1.6));
- pl.vu+=(ix*155-pl.vu*3.4-F.k*pl.speed*pl.speed*.26)*dt;
- pl.vv+=(iy*125-pl.vv*3.4)*dt;
+ // bank-to-turn: the stick sets a bank angle, the bank sets the sideways pull; release levels the wings and holds position
+ pl.bank+=(ix-pl.bank)*min(1,dt*6);
+ pl.drift=clamp(F.k*pl.speed*pl.speed*.4,-55,55);
+ pl.vu+=(pl.bank*70-pl.vu*(abs(ix)>.08?2.2:2.6)-pl.drift)*dt;
+ pl.vv+=(iy*26-pl.vv)*min(1,dt*5);
  pl.u+=pl.vu*dt;pl.v+=pl.vv*dt;pl.s+=pl.speed*dt;
  if(pl.v>MAXV){pl.v=MAXV;pl.vv=min(pl.vv,0)}
  // clearance to walls, ceilings and rocks
@@ -291,15 +304,14 @@ function update(rdt){
  if(nx!==sectIdx){sectIdx=nx;if(nx){warn('まもなく　'+SECT[nx][5]);tone(520,780,.12,.08,'square')}}
  if(pl.s>=FIN)finish();
 }
-function attract(dt){pl.s+=110*dt;pl.u+=(0-pl.u)*dt;pl.v+=(5-pl.v)*dt;pl.vu=pl.vv=0;pl.speed=110;pl.boost=false;pl.closeness=0;if(pl.s>L-900)pl.s=200}
+function attract(dt){pl.s+=110*dt;pl.u+=(0-pl.u)*dt;pl.v+=(5-pl.v)*dt;pl.vu=pl.vv=0;pl.bank*=.9;pl.speed=110;pl.boost=false;pl.closeness=0;if(pl.s>L-900)pl.s=200}
 
 // ---------- camera & effects
 const camPos=new V(),look=new V(),tmp=new V(),upv=new V();let first=true;
 function render(dt){
  frame(pl.s,F);
- pl.bank+=(clamp(-pl.vu*.028,-1.1,1.1)-pl.bank)*min(1,dt*8);
  ship.g.position.copy(F.p).addScaledVector(F.r,pl.u).addScaledVector(F.u,pl.v);
- NT.copy(F.t).negate();M4.makeBasis(F.r,F.u,NT);ship.g.quaternion.setFromRotationMatrix(M4);ship.g.rotateZ(pl.bank);ship.g.rotateX(clamp(pl.vv*.012,-.4,.4));
+ NT.copy(F.t).negate();M4.makeBasis(F.r,F.u,NT);ship.g.quaternion.setFromRotationMatrix(M4);ship.g.rotateZ(-pl.bank*.95);ship.g.rotateX(clamp(pl.vv*.012,-.4,.4));
  for(const f of ship.flames)f.scale.set(1,1,(pl.boost?1.9:1)*(.85+random()*.3));
  const cs=pl.s-8.5,cv=min(pl.v*.85+2.6,(ceilAt(cs)<1e9?ceilAt(cs)-1:99));frame(cs,FC);
  const cu=clamp(pl.u*.85,-(weff(cs,cv)-1.5),weff(cs,cv)-1.5);
@@ -308,7 +320,7 @@ function render(dt){
  frame(pl.s+30,F2);tmp.copy(F2.p).addScaledVector(F2.r,pl.u*.85).addScaledVector(F2.u,pl.v*.85+1);look.lerp(tmp,1-exp(-dt*8));
  pl.shake=max(0,pl.shake-dt*1.6);const sh=pl.shake*1.2+pl.closeness*.18+(pl.boost?.06:0);
  camera.position.copy(camPos).add(tmp.set((random()-.5)*sh,(random()-.5)*sh,(random()-.5)*sh));
- const a=pl.bank*.45;upv.copy(FC.u).multiplyScalar(cos(a)).addScaledVector(FC.r,-sin(a));camera.up.copy(upv);camera.lookAt(look);
+ const a=-pl.bank*.28;upv.copy(FC.u).multiplyScalar(cos(a)).addScaledVector(FC.r,-sin(a));camera.up.copy(upv);camera.lookAt(look);
  const fov=clamp(72+(pl.speed-150)*.1+(pl.boost?8:0),68,104);camera.fov+=(fov-camera.fov)*min(1,dt*4);camera.updateProjectionMatrix();
  sky.position.copy(camera.position);
  // speed lines
@@ -324,7 +336,27 @@ function hud(rdt){
  $('time').textContent=fmt(pl.t);$('spd').firstChild.textContent=round(pl.speed*3.6);
  $('prog').firstChild.style.width=(pl.s/FIN*100)+'%';$('energy').firstChild.style.width=(pl.E*100)+'%';
  popT=max(0,popT-rdt);$('pop').style.opacity=min(1,popT*2.5);$('pop').style.transform=`translate(-50%,-50%) scale(${1+popT*.25})`;
- warnT=max(0,warnT-rdt);$('warn').style.opacity=min(1,warnT*2);flashT=max(0,flashT-rdt);$('flash').style.opacity=flashT*.9}
+ warnT=max(0,warnT-rdt);$('warn').style.opacity=min(1,warnT*2);flashT=max(0,flashT-rdt);$('flash').style.opacity=flashT*.9;
+ // upcoming curve: average curvature 150-400 ahead (positive = right turn)
+ let k=0;for(let d=150;d<=400;d+=50)k+=frame(pl.s+d,F2).k;k/=6;
+ const ak=abs(k),n=ak>.0034?3:ak>.0022?2:ak>.0012?1:0,tn=$('turn');
+ tn.style.opacity=n?1:0;tn.className=n>2?'hot':'';if(n)tn.textContent=k>0?'右カーブ '+'▶'.repeat(n):'◀'.repeat(n)+' 左カーブ';
+ // wall proximity glow on the side you are drifting toward
+ const room=weff(pl.s,pl.v)-SHIP-abs(pl.u),glowA=clamp(1-room/7,0,1)*.9;
+ $('edgeL').style.opacity=pl.u<0?glowA:0;$('edgeR').style.opacity=pl.u>0?glowA:0;
+ // danger marker on the next rock in your current line
+ let hit=null;
+ for(let j=oi;j<OBS.length&&OBS[j].s<pl.s+240;j++){const o=OBS[j];if(o.s<pl.s+20)continue;
+  if(o.t==='p'&&abs(pl.u-o.u)<o.r+SHIP+1.5){hit=[o.s,o.u,pl.v];break}
+  if(o.t==='h'&&pl.v>o.vt-SHIP-1&&abs(pl.u-o.u)<o.r+SHIP+1.5){hit=[o.s,o.u,o.vt+2];break}
+  if(o.t==='a'&&pl.v+SHIP>o.b-1&&pl.v-SHIP<o.b+11){hit=[o.s,pl.u,o.b+5];break}}
+ const mk=$('mark');
+ if(hit){frame(hit[0],F2);tmp.copy(F2.p).addScaledVector(F2.r,hit[1]).addScaledVector(F2.u,hit[2]).project(camera);
+  if(tmp.z<1){mk.style.display='block';mk.style.left=(tmp.x+1)/2*innerWidth+'px';mk.style.top=(1-tmp.y)/2*innerHeight+'px';
+   const o=OBS.find(o=>o.s===hit[0]);if(o&&!o.warned){o.warned=true;tone(880,660,.12,.1,'square')}}else mk.style.display='none'}
+ else mk.style.display='none';
+ // wingtip vapour when pulling hard or skimming a wall
+ if(abs(pl.bank)>.55||room<4){ship.g.getWorldPosition(P);for(const s of[-1,1]){tmp.copy(P).addScaledVector(F.r,s*2.9);spray.emit(tmp,(random()-.5)*2,(random()-.5)*2,(random()-.5)*2,.25)}}}
 
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 let last=performance.now(),slowFrames=0;
