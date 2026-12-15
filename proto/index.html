@@ -100,7 +100,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {makeHero,makeRival} from './models.js?v=2';
+import {makeHero,makeRival} from './models.js?v=4';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -478,7 +478,7 @@ function combat(dt,s0,u0,v0){
 function drawCombat(dt){
  for(const e of EN){if(e.k==='d'){if(!e.alive)continue;frame(e.s,F2);e.mesh.position.copy(F2.p).addScaledVector(F2.r,e.u).addScaledVector(F2.u,e.v);
    NT.copy(F2.t).negate();M4.makeBasis(F2.r,F2.u,NT);e.mesh.quaternion.setFromRotationMatrix(M4);e.mesh.rotateZ(clamp(-e.vu*.03,-1,1));
-   if(e.R){const k=e.m*e.m*(3-2*e.m);e.mesh.rotateY(PI*k);e.R.pose(e.m);for(const f of e.R.flames)f.scale.set(1,1,(1-k*.7)*(.85+random()*.3))}}
+   if(e.R){const k=e.m*e.m*(3-2*e.m);e.mesh.rotateY(PI*k);e.R.pose(e.m);e.R.tick(clock);for(const f of e.R.flames)f.scale.set(1,1,(1-k*.7)*(.85+random()*.3))}}
   else if(e.k!=='b'&&e.alive&&abs(e.s-pl.s)<420){e.head.lookAt(ship.g.position);if(e.light)e.light.visible=e.k==='v'?e.cyc%2.3<.95:(e.locking?(clock*(e.lock>1.2?12:5)%1<.5):true)}}
  let n=0;for(const b of BUL){if(n>=NB)break;loc(b.s,b.u,b.v,W).toArray(bulP,n*6);loc(b.s-b.vs*.03,b.u-b.vu*.03,b.v-b.vv*.03,W).toArray(bulP,n*6+3);n++}
  bulP.fill(0,n*6);bulG.attributes.position.needsUpdate=true;bulG.setDrawRange(0,n*2);
