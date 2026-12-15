@@ -1,0 +1,48 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SKYWAKE 格納庫</title>
+<style>html,body{margin:0;height:100%;background:#c9ccd6;overflow:hidden;font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif}
+canvas{display:block;touch-action:none}
+#ui{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font:700 15px system-ui,sans-serif;padding:11px 18px;border-radius:24px;border:0;background:#1d2230dd;color:#fff;cursor:pointer}
+button.on{background:#ff6418}
+#name{position:fixed;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;color:#1d2230;pointer-events:none}
+#name b{display:block;font-size:22px;letter-spacing:.1em}#name small{font-size:13px;opacity:.75}
+#back{position:fixed;top:12px;left:12px;color:#1d2230;font-size:14px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<a id="back" href="./">← ゲームへ</a>
+<div id="name"><b id="nm"></b><small id="ds"></small></div>
+<div id="ui"><button id="b0" class="on">スカイウェイク</button><button id="b1">〈ノクス〉</button><button id="b2">両方</button><button id="tf">変形</button><button id="rt" class="on">回転</button></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {makeHero,makeRival} from './models.js?v=1';
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc9ccd6);scene.fog=new THREE.Fog(0xc9ccd6,30,80);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.8;
+const cam=new THREE.PerspectiveCamera(40,1,.1,200);cam.position.set(9,5,11);
+const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.target.set(0,1.6,0);ctl.minDistance=5;ctl.maxDistance=40;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8fa0,1.2));
+const sun=new THREE.DirectionalLight(0xfff2e0,2.6);sun.position.set(6,12,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0xb9bcc8,roughness:.35,metalness:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(60,30,0x9a9fb0,0xa8acbb);grid.position.y=.01;scene.add(grid);
+const hero=makeHero(),rival=makeRival();
+for(const [o,x] of[[hero,0],[rival,0]]){o.g.position.set(x,1.8,0);o.g.traverse(c=>{if(c.isMesh&&c.castShadow!==false)c.castShadow=true});scene.add(o.g)}
+const info=[['SKYWAKE','スカイウェイク — 直線基調の試作変形機'],['NOX','〈ノクス〉 — 曲面で構成されたヘイズの切り札'],['SKYWAKE × NOX','']];
+let view=0,m=0,mt=0,spin=true;
+function setView(v){view=v;for(let i=0;i<3;i++)document.getElementById('b'+i).classList.toggle('on',i===v);
+ hero.g.visible=v!==1;rival.g.visible=v!==0;hero.g.position.x=v===2?-5:0;rival.g.position.x=v===2?6:0;
+ ctl.target.set(0,1.6,0);cam.position.set(v===2?14:9,v===2?8:5,v===2?18:11);
+ document.getElementById('nm').textContent=info[v][0];document.getElementById('ds').textContent=info[v][1]}
+for(let i=0;i<3;i++)document.getElementById('b'+i).onclick=()=>setView(i);
+document.getElementById('tf').onclick=e=>{mt=mt?0:1;e.target.classList.toggle('on',!!mt)};
+document.getElementById('rt').onclick=e=>{spin=!spin;e.target.classList.toggle('on',spin)};
+setView(0);window.__h={cam,ctl,hero,rival,set:(v,x)=>{mt=m=x;spin=false;setView(v)}};
+function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+let last=performance.now(),t=0;
+R.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ m+=(mt-m)*Math.min(1,dt*2.2);hero.pose(m);rival.pose(m);
+ for(const o of[hero,rival]){if(spin)o.g.rotation.y+=dt*.35;o.g.position.y=1.8+m*.6+Math.sin(t*1.6)*.08;for(const f of o.flames)f.scale.set(1,1,(.18+m*.25)*(.85+Math.random()*.3))}
+ ctl.update();R.render(scene,cam)});
+</script></body></html>

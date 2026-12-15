@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SKYWAKE 3D 試作</title>
@@ -87,7 +87,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <h1>SKY<span>WAKE</span> 3D</h1>
 <p class="tag">無人兵器群〈ヘイズ〉に制圧された大陸。残された道は、峡谷の底だけ。</p>
 <div id="missions"></div><small id="mtotal"></small>
-<div class="row"><button id="musbtn" class="sm">音楽 ON</button><button id="howbtn" class="sm">操作説明</button></div>
+<div class="row"><button id="musbtn" class="sm">音楽 ON</button><button id="howbtn" class="sm">操作説明</button><button class="sm" onclick="location.href='hangar.html'">格納庫</button></div>
 <p id="how" hidden>画面左をドラッグ：傾けて曲がる（離すと水平に戻る）<br>BOOST：加速　変形（長押し）：ホバー形態 — 急減速・真横へスライド・素早く上昇・機銃の狙いが広がる<br>FLARE：後ろのミサイルをそらす（3発）　機銃は前方の敵へ自動で撃つ<br>PC：矢印・WASD で操縦／Space 加速／Shift・C 変形／F フレア</p>
 </div></div>
 <div class="panel" id="pause" hidden><div><h1>PAUSE</h1><div class="row"><button id="resume">再開</button><button id="pretry" class="sm">やり直す</button><button id="pquit" class="sm">ミッション選択</button></div></div></div>
@@ -100,6 +100,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {makeHero,makeRival} from './models.js?v=1';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -119,7 +120,7 @@ const AREAS=[
  th:{fog:0xd08560,sunDir:[-.35,.26,-1],sun:0xffb27a,sunI:2.7,hemi:[0xffcaa2,0x8a4a2e,.65],exp:.92,
   sky:{hor:[1,.6,.36],zen:[.2,.27,.52],gnd:[.86,.5,.33],cl1:[1,.82,.66],cl2:[.95,.5,.38],sunc:[1,.8,.55],aur:0},
   rock:{red:0xa8441f,org:0xd77136,sand:0xe8b27a,dark:0x3d1c12,pale:0xc98a62},snow:0,water:0x1e5961,dust:0xffd2a0,fall:0},
- waves:[[520,1],[4050,2],[4500,2],[8750,2],[9250,3]],
+ waves:[[520,1],[4050,2],[4500,2],[8750,2],[9250,3]],rival:3,
  tur:[['v',3150,1,9],['v',3480,-1,5],['v',3820,1,13],['m',4650,-1,8],['v',7250,1,7],['m',7650,1,10],['v',8020,-1,6],['v',9050,1,10],['m',9350,-1,7],['v',9700,-1,12],['m',9950,1,9]],
  boss:null,music:{bpm:132,root:45,prog:[0,-4,-2,-5]},
  brief:'大陸西部の峡谷地帯は、無人兵器群〈ヘイズ〉に制圧された。中継塔をすべて失った今、味方の基地をつなぐ道は、この峡谷の底しか残っていない。<br>ウェイク、試作変形機〈スカイウェイク〉で峡谷を突破し、補給路の砲台を叩け。',
@@ -138,7 +139,7 @@ const AREAS=[
  th:{fog:0x5d7697,sunDir:[.45,.12,-1],sun:0xc4d8ff,sunI:1.9,hemi:[0xa8c4ff,0x2a3550,.8],exp:1.0,
   sky:{hor:[.42,.5,.72],zen:[.03,.05,.16],gnd:[.3,.36,.5],cl1:[.62,.68,.86],cl2:[.3,.34,.52],sunc:[.75,.85,1],aur:1},
   rock:{red:0x4d5a6e,org:0x7d8ca2,sand:0xe8f0ff,dark:0x161c28,pale:0xb8c8de},snow:1,water:0x0f3346,dust:0xf2f6ff,fall:1},
- waves:[[600,1],[3950,2],[4400,3],[5400,1]],
+ waves:[[600,1],[3950,2],[4400,3],[5400,1]],rival:1,
  tur:[['v',2200,1,8],['m',2600,-1,9],['v',2950,1,6],['v',4300,-1,10],['m',4800,1,8],['v',5500,1,7],['m',6000,-1,9],['v',6400,1,6]],
  boss:{at:7560,hp:95,name:'〈運び屋〉',scale:1.7,b50:['ヘイズ','積荷ヲ……守レ……']},music:{bpm:140,root:38,prog:[0,-4,-2,-5]},
  brief:'北の氷峡で、〈ヘイズ〉の大型輸送機〈運び屋〉を捕捉した。積み荷は、奴らが峡谷中の中継塔から集めた全データ。氷峡の外へ出られたら、二度と追えない。<br>ウェイク、氷峡の出口までに〈運び屋〉を撃墜せよ。',
@@ -157,7 +158,7 @@ const AREAS=[
  th:{fog:0x3a1812,sunDir:[.2,.16,-1],sun:0xff7a40,sunI:1.5,hemi:[0x7a5a6a,0xff5a1a,1.1],exp:1.05,
   sky:{hor:[.6,.2,.09],zen:[.02,.02,.05],gnd:[.22,.08,.05],cl1:[.4,.14,.08],cl2:[.12,.05,.05],sunc:[1,.45,.2],aur:0},
   rock:{red:0x2e2826,org:0x4d403b,sand:0x6e5d52,dark:0x0b0908,pale:0x7a3a22},snow:0,water:0x1a0602,dust:0xff9a4a,fall:-1,lava:1},
- waves:[[500,1],[3950,3],[4500,2],[7300,2],[8700,2],[9600,2]],
+ waves:[[500,1],[3950,2],[4500,2],[7300,2],[8700,2],[9600,2]],rival:1,
  tur:[['v',900,1,8],['m',3000,1,9],['v',3300,-1,6],['v',3600,1,12],['m',4300,-1,8],['v',5100,1,7],['m',5600,-1,9],['v',7400,-1,8],['m',7700,1,9],['v',8000,-1,11]],
  boss:{at:8350,hp:105,name:'〈ヘイズ中枢艦〉',scale:2.4,b50:['ヘイズ','ナゼ……計算ニ、ナイ……']},music:{bpm:148,root:40,prog:[0,1,-2,-4]},
  brief:'〈運び屋〉のデータが示したのは、大陸南の火山帯——〈黒鉄の裂け目〉の奥。そこに〈ヘイズ〉の中枢艦が潜んでいる。<br>全機、最後の出撃だ。ウェイク、裂け目を抜けて中枢艦を墜とせ。それで、この空は静かになる。',
@@ -321,47 +322,9 @@ const FIN=L-330;{const gm=new THREE.MeshBasicMaterial({color:0x72f5ff}),w=sv(FIN
  for(const sd of[-1,1])place(new THREE.Mesh(new THREE.BoxGeometry(.8,46,.8),gm),FIN,sd*(w-3),13);
  place(new THREE.Mesh(new THREE.BoxGeometry(2*(w-3),.8,.8),gm),FIN,0,36)}
 
-// ---------- ship (original design) — jet form, and a hover form: nacelles swing down into thruster legs, gun pod drops, wings sweep back
-function makeShip(){const g=new THREE.Group(),body=new THREE.Group();g.add(body);
- const hull=new THREE.MeshStandardMaterial({color:0xe8edf2,metalness:.55,roughness:.28}),dark=new THREE.MeshStandardMaterial({color:0x252b33,metalness:.7,roughness:.35});
- const acc=new THREE.MeshStandardMaterial({color:0xff5a1f,metalness:.3,roughness:.4,emissive:0x501400}),glass=new THREE.MeshStandardMaterial({color:0x1fd6ff,metalness:.9,roughness:.05,emissive:0x0b5a77});
- const add=(par,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m};
- add(body,new THREE.CylinderGeometry(.6,.42,4,12).rotateX(PI/2),hull);
- add(body,new THREE.ConeGeometry(.42,1.9,12).rotateX(-PI/2),hull,0,0,-2.95);
- add(body,new THREE.SphereGeometry(.38,16,10).scale(1,.75,2.3),glass,0,.36,-1.2);
- const ws=new THREE.Shape([new THREE.Vector2(0,-.7),new THREE.Vector2(2.9,.9),new THREE.Vector2(2.9,1.6),new THREE.Vector2(0,1.9)]);
- const wg=new THREE.ExtrudeGeometry(ws,{depth:.1,bevelEnabled:false}).rotateX(PI/2);
- const wings=[],legs=[],knees=[],feet=[],flames=[];
- for(const sd of[-1,1]){
-  const wp=new THREE.Group();wp.position.set(sd*.4,-.05,.2);body.add(wp);wings.push(wp);
-  const w=add(wp,wg,hull,-sd*.4,0,-.2);w.scale.x=sd;
-  add(wp,new THREE.BoxGeometry(.14,.14,1.1),acc,sd*2.5,-.05,1.05);
-  add(wp,new THREE.BoxGeometry(.5,.05,2.2),acc,sd*.8,.07,.4);
-  add(wp,new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:sd<0?0xff3030:0x30ff70}),sd*2.55,0,.5);
-  const ts=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(1.3,0),new THREE.Vector2(1.6,1.3),new THREE.Vector2(1.05,1.3)]);
-  const t=add(body,new THREE.ExtrudeGeometry(ts,{depth:.08,bevelEnabled:false}).rotateY(-PI/2),hull,sd*.45,.25,.55);t.rotation.z=-sd*.38;
-  // leg = engine nacelle; pivots down in hover form
-  const lg=new THREE.Group();lg.position.set(sd*.38,-.05,1.65);body.add(lg);legs.push(lg);
-  add(lg,new THREE.CylinderGeometry(.3,.34,1.1,12).rotateX(PI/2),dark,0,0,.55);
-  add(lg,new THREE.BoxGeometry(.12,.5,.7),acc,sd*.3,0,.4);
-  add(lg,new THREE.SphereGeometry(.26,10,8),new THREE.MeshBasicMaterial({color:0xbff8ff}),0,0,1.13).castShadow=false;
-  for(const [r,c,o] of[[.28,0x2fc8ff,.7],[.14,0xffffff,.9]]){const f=add(lg,new THREE.ConeGeometry(r,2.6,12,1,true).translate(0,1.3,0).rotateX(PI/2),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}),0,0,1.15);f.castShadow=false;flames.push(f)}
-  const kn=new THREE.Group();kn.position.set(sd*.34,-.1,.85);lg.add(kn);knees.push(kn);
-  add(kn,new THREE.BoxGeometry(.3,.34,1.6).translate(0,0,.8),hull);add(kn,new THREE.BoxGeometry(.32,.36,.5),acc,0,0,1.2);
-  add(kn,new THREE.BoxGeometry(.26,.3,.3),acc,0,0,.05);
-  const ft=new THREE.Group();ft.position.set(0,0,1.6);kn.add(ft);feet.push(ft);
-  add(ft,new THREE.BoxGeometry(.6,.2,1.1),dark,0,-.05,-.3);add(ft,new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:0x8ff0ff}),0,-.18,0).castShadow=false;
- }
- const gp=new THREE.Group();gp.position.set(0,-.48,-.4);body.add(gp);
- add(gp,new THREE.BoxGeometry(.24,.28,1.8),dark);add(gp,new THREE.CylinderGeometry(.06,.06,.9,8).rotateX(PI/2),dark,0,0,-1.3);
- const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),new THREE.MeshBasicMaterial({color:0xfff0a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));muzzle.position.set(0,0,-1.85);gp.add(muzzle);
- scene.add(g);return {g,body,wings,legs,knees,feet,flames,gp,muzzle}}
-const ship=makeShip();
-function poseShip(m){const e=smooth(m),down=PI/2*.92;
- ship.body.rotation.x=.5*e;
- for(let i=0;i<2;i++){const sd=i?1:-1;ship.legs[i].rotation.x=down*e;ship.legs[i].position.x=sd*(.38+.55*e);ship.legs[i].rotation.z=-sd*.25*e;ship.knees[i].scale.setScalar(max(.001,e));ship.knees[i].rotation.x=-.6*e;
-  ship.feet[i].rotation.x=-(.5+down-.6)*e;ship.wings[i].rotation.y=-sd*.42*e}
- ship.gp.position.y=-.48-.4*e;ship.gp.rotation.x=-.5*e}
+// ---------- ship: models.js (straight-lined SKYWAKE)
+const ship=makeHero();scene.add(ship.g);
+function poseShip(m){ship.pose(m)}
 
 // ---------- particles
 class Pool{constructor(n,color,size,op=.95,add=true){this.n=n;this.i=0;this.p=new Float32Array(n*3).fill(-1e5);this.v=new Float32Array(n*3);this.l=new Float32Array(n);
@@ -413,7 +376,7 @@ function makeTurret(k,side){const g=new THREE.Group(),head=new THREE.Group();
  return {g,head,light}}
 const EN=[];
 const WAVES=AR.waves;
-for(const [s0,n] of WAVES)for(let i=0;i<n;i++)EN.push({k:'d',trig:s0,i,mesh:makeDrone()});
+WAVES.forEach(([s0,n],wi)=>{for(let i=0;i<n;i++){const R=wi===AR.rival&&i===0?makeRival():null;if(R){R.g.scale.setScalar(1.15);R.g.visible=false;scene.add(R.g)}EN.push({k:'d',trig:s0,i,mesh:R?R.g:makeDrone(),R,rival:!!R})}});
 for(const [k,s,side,v] of AR.tur){
  const t=makeTurret(k,side),u=side*(surf(s,v,side)-.7);place(t.g,s,u,v);EN.push({k,s,side,u,v,mesh:t.g,head:t.head,light:t.light})}
 const HP={d:9,v:12,m:16};
@@ -433,12 +396,12 @@ function boom(pos,size){const b=booms.reduce((a,c)=>c.t>a.t?c:a);b.m.position.co
  for(let i=0;i<50;i++)sparks.emit(pos,(random()-.5)*50,random()*35,(random()-.5)*50,.8);
  for(let i=0;i<16;i++)smoke.emit(pos,(random()-.5)*8,random()*6,(random()-.5)*8,2.4);
  tone(110,28,.6,.45,'sawtooth');tone(70,30,.5,.35)}
-function resetCombat(){for(const e of EN){e.hp=HP[e.k];e.alive=e.k==='v'||e.k==='m';e.done=false;e.hitT=0;
+function resetCombat(){for(const e of EN){e.hp=e.rival?HP.d*3:HP[e.k];e.m=0;e.alive=e.k==='v'||e.k==='m';e.done=false;e.hitT=0;
   if(e.k==='d'||e.k==='b'){e.mesh.visible=false}else{e.head.visible=true;e.cyc=random()*2;e.fire=0;e.lock=0;e.shots=e.k==='m'?(e.s>L-1700?2:1):0;e.reload=0;e.wreck=0;e.mesh.children[0].material=eMat.dark}}
  BUL.length=MIS.length=TRC.length=0;for(const m of misMeshes)m.visible=false;if(typeof MINES!=='undefined'){MINES.length=0;for(const m of mineMeshes)m.visible=false}}
 function kill(e,msg){e.alive=false;e.done=true;pl.kills++;pop(msg);radioEv('firstkill');
  if(e.k==='b'){loc(e.s,e.u,e.v,W);e.mesh.visible=false;boom(W,12);for(let i=1;i<5;i++)setTimeout(()=>{loc(e.s+(random()-.5)*10,e.u+(random()-.5)*10,e.v,W);boom(W,6)},i*160);$('bossbar').style.display='none';evDone.firstkill=1;radioEv('bosskill');return}
- if(e.k==='d'){loc(e.s,e.u,e.v,W);e.mesh.visible=false;boom(W,4)}else{e.head.visible=false;e.wreck=6;e.mesh.children[0].material=eMat.wreck;loc(e.s,e.u,e.v,W);boom(W,5)}}
+ if(e.k==='d'){loc(e.s,e.u,e.v,W);e.mesh.visible=false;boom(W,e.rival?8:4);if(e.rival){evDone.firstkill=1;radioEv('rivalkill')}}else{e.head.visible=false;e.wreck=6;e.mesh.children[0].material=eMat.wreck;loc(e.s,e.u,e.v,W);boom(W,5)}}
 function hurt(n,why){if(pl.dead)return;try{navigator.vibrate?.(min(220,30+n*6))}catch{}pl.shield-=n;pl.regenT=3;flashT=max(flashT,min(.5,n/40));pl.shake=max(pl.shake,min(.9,n/30));
  if(why)warn(why);if(pl.shield<=0){pl.shield=0;pl.dead=true;ship.g.getWorldPosition(W);boom(W,7);const id=runId;setTimeout(()=>{if(runId===id)finish(true)},900)}}
 function shoot(e){shootFrom(e.s,e.u-e.side*1.6,e.v)}
@@ -458,7 +421,7 @@ function combat(dt,s0,u0,v0){
  pl.regenT-=dt;if(pl.regenT<0&&!pl.dead)pl.shield=min(100,pl.shield+2*dt);
  // spawn fighter waves
  for(const e of EN){if(e.k!=='d'||e.alive||e.done||pl.s<e.trig)continue;
-  const w=sv(pl.s+190,1);Object.assign(e,{alive:true,s:pl.s+180+e.i*28,u:(e.i%2?1:-1)*w*.25*(e.i?1:0),v:9+e.i*2,sp:125,age:0,ph:random()*6,vu:0,hp:HP.d});e.mesh.visible=true;
+  const w=sv(pl.s+190,1);Object.assign(e,{alive:true,s:pl.s+180+e.i*28,u:(e.i%2?1:-1)*w*.25*(e.i?1:0),v:9+e.i*2,sp:125,age:0,ph:random()*6,vu:0,hp:e.rival?HP.d*3:HP.d,m:0,fire:0});e.mesh.visible=true;if(e.rival)radioEv('rival');
   if(!tutDone.d){tutDone.d=1;warn('敵機 — 後ろについて撃ち落とせ')}}
  // fighters
  for(const e of EN){if(e.k!=='d'||!e.alive)continue;e.age+=dt;e.hitT-=dt;const gap=e.s-pl.s,pan=e.hitT>0;
@@ -468,6 +431,7 @@ function combat(dt,s0,u0,v0){
   if(!pan){const sd=sign(tu)||1,lim=wside(e.s+25,e.v,sd)-4;tu=clamp(tu,-lim,lim)}
   const nu=e.u+(tu-e.u)*min(1,dt*(pan?2.4:1.4));e.vu=(nu-e.u)/max(dt,1e-4);e.u=nu;
   e.v+=((7+5*sin(e.age*.6+e.ph*2))-e.v)*min(1,dt*1.2);
+  if(e.R){const atk=e.age%9>7.2,want=(pan||atk)&&gap>18?1:0;e.m+=(want-e.m)*min(1,dt*3);if(atk&&e.m>.85&&gap>25&&gap<160){e.fire-=dt;while(e.fire<=0){e.fire+=1/5;shootFrom(e.s,e.u,e.v)}}}
   if(abs(e.u)>wside(e.s,e.v,sign(e.u)||1)-1){kill(e,'壁に激突させた！');continue}
   if(gap>430){e.alive=false;e.done=true;e.mesh.visible=false;pop('逃げられた')}}
  // turrets
@@ -503,13 +467,14 @@ function combat(dt,s0,u0,v0){
   const hit=random()<lerp(.8,.92,pl.m),j=hit?.4:3;
   TRC.push({a:[pl.s+3,pl.u,pl.v-.5],b:[tgt.s,tgt.u+(random()-.5)*j,tgt.v+(random()-.5)*j],t:0,T:max(.05,(tgt.s-pl.s)/900),hit});
   if(TRC.length>NT_)TRC.shift();
-  if(hit){tgt.hp--;tgt.hitT=1.1;if(tgt.hp<=0){kill(tgt,tgt.k==='d'?'撃墜！':tgt.k==='b'?AR.boss.name+'撃墜！':'砲台破壊！');break}}}
+  if(hit){tgt.hp--;tgt.hitT=1.1;if(tgt.hp<=0){kill(tgt,tgt.k==='d'?(tgt.rival?'〈ノクス〉撃墜！':'撃墜！'):tgt.k==='b'?AR.boss.name+'撃墜！':'砲台破壊！');break}}}
   if(random()<.35)tone(1400,600,.03,.02,'square')}else pl.gunT=0;
  for(let i=TRC.length-1;i>=0;i--){const t=TRC[i];t.t+=dt;if(t.t>=t.T){if(t.hit){loc(t.b[0],t.b[1],t.b[2],W);for(let k=0;k<3;k++)sparks.emit(W,(random()-.5)*14,random()*8,(random()-.5)*14,.3)}TRC.splice(i,1)}}
 }
 function drawCombat(dt){
  for(const e of EN){if(e.k==='d'){if(!e.alive)continue;frame(e.s,F2);e.mesh.position.copy(F2.p).addScaledVector(F2.r,e.u).addScaledVector(F2.u,e.v);
-   NT.copy(F2.t).negate();M4.makeBasis(F2.r,F2.u,NT);e.mesh.quaternion.setFromRotationMatrix(M4);e.mesh.rotateZ(clamp(-e.vu*.03,-1,1))}
+   NT.copy(F2.t).negate();M4.makeBasis(F2.r,F2.u,NT);e.mesh.quaternion.setFromRotationMatrix(M4);e.mesh.rotateZ(clamp(-e.vu*.03,-1,1));
+   if(e.R){const k=e.m*e.m*(3-2*e.m);e.mesh.rotateY(PI*k);e.R.pose(e.m);for(const f of e.R.flames)f.scale.set(1,1,(1-k*.7)*(.85+random()*.3))}}
   else if(e.k!=='b'&&e.alive&&abs(e.s-pl.s)<420){e.head.lookAt(ship.g.position);if(e.light)e.light.visible=e.k==='v'?e.cyc%2.3<.95:(e.locking?(clock*(e.lock>1.2?12:5)%1<.5):true)}}
  let n=0;for(const b of BUL){if(n>=NB)break;loc(b.s,b.u,b.v,W).toArray(bulP,n*6);loc(b.s-b.vs*.03,b.u-b.vu*.03,b.v-b.vv*.03,W).toArray(bulP,n*6+3);n++}
  bulP.fill(0,n*6);bulG.attributes.position.needsUpdate=true;bulG.setDrawRange(0,n*2);
@@ -524,7 +489,7 @@ function drawCombat(dt){
 
 // ---------- story layer: radio, boss, mines, flares, music, score, medals, save
 const SPK={'ミナト':'#72f5ff','カガリ':'#ffb36b','ヘイズ':'#ff5a5a'};
-const EVL={missile:['カガリ','後ろからミサイル！ 引きつけて、ギリギリで変形して横へ跳べ。フレアもあるぞ'],evade:['カガリ','いいぞ、それが〈スカイウェイク〉の本当の使い方だ'],
+const EVL={rival:['カガリ','紫の機体……〈ノクス〉だ！ あいつも変形する、正面に立つな！'],rivalkill:['ミナト','〈ノクス〉撃墜……！ すごいよ、ウェイク！'],missile:['カガリ','後ろからミサイル！ 引きつけて、ギリギリで変形して横へ跳べ。フレアもあるぞ'],evade:['カガリ','いいぞ、それが〈スカイウェイク〉の本当の使い方だ'],
  low:['ミナト','シールド残りわずか！ 無理しないで'],flare:['カガリ','フレアは3発きりだ、大事に使え'],firstkill:['ミナト','撃墜確認！ その調子'],
  boss50:AR.boss?AR.boss.b50:['',''],bosskill:['カガリ','やったな、ウェイク！ '+(AR.boss?AR.boss.name:'')+'撃墜だ！'],hover:['ミナト','変形した！ ホバー形態は遅いけど、横に速く動ける'],
  crash3:['カガリ','落ち着け。速さより、まず生き残れ'],bossrun:['ミナト',(AR.boss?AR.boss.name:'')+'が加速してる……逃がさないで！']};
@@ -803,6 +768,6 @@ function loop(now){requestAnimationFrame(loop);const rdt=min(.05,(now-last)/1000
  if(composer)composer.render();else renderer.render(scene,camera)}
 $('loading').remove();
 requestAnimationFrame(loop);
-window.__sky={TH,EN,MIS,BUL,L,MINES,flare,get pl(){return pl},get state(){return state},start,inp,SP,weff,wside,spurAt,sect,SECT,update,frame,F,get level(){return level}};
+window.__sky={camera,ship,THREE,scene,TH,EN,MIS,BUL,L,MINES,flare,get pl(){return pl},get state(){return state},start,inp,SP,weff,wside,spurAt,sect,SECT,update,frame,F,get level(){return level}};
 </script>
 </body></html>
