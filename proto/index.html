@@ -100,7 +100,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {makeHero,makeRival} from './models.js?v=1';
+import {makeHero,makeRival} from './models.js?v=2';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -324,7 +324,11 @@ const FIN=L-330;{const gm=new THREE.MeshBasicMaterial({color:0x72f5ff}),w=sv(FIN
 
 // ---------- ship: models.js (straight-lined SKYWAKE)
 const ship=makeHero();scene.add(ship.g);
-function poseShip(m){ship.pose(m)}
+// the shape follows the flight model a little behind it, so the transformation sequence can be seen (~0.4 s)
+let vm=0,vmT=performance.now();
+function poseShip(m){const now=performance.now(),dt=min(.05,(now-vmT)/1000);vmT=now;const pv=vm;vm+=sign(m-vm)*min(abs(m-vm),dt*2.5);
+ for(const k of[.12,.42,.72])if((pv-k)*(vm-k)<0&&state==='play'&&typeof ac!=='undefined'&&ac)tone(k<.3?180:k<.6?240:320,k<.3?90:k<.6?120:160,.07,.09,'square');
+ ship.pose(vm)}
 
 // ---------- particles
 class Pool{constructor(n,color,size,op=.95,add=true){this.n=n;this.i=0;this.p=new Float32Array(n*3).fill(-1e5);this.v=new Float32Array(n*3);this.l=new Float32Array(n);

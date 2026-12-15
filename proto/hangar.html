@@ -7,17 +7,19 @@ button{font:700 15px system-ui,sans-serif;padding:11px 18px;border-radius:24px;b
 button.on{background:#ff6418}
 #name{position:fixed;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;color:#1d2230;pointer-events:none}
 #name b{display:block;font-size:22px;letter-spacing:.1em}#name small{font-size:13px;opacity:.75}
+#slw{position:fixed;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);display:flex;gap:10px;justify-content:center;align-items:center;color:#1d2230;font:700 13px system-ui}#slw input{width:min(60vw,420px)}
 #back{position:fixed;top:12px;left:12px;color:#1d2230;font-size:14px}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <a id="back" href="./">← ゲームへ</a>
 <div id="name"><b id="nm"></b><small id="ds"></small></div>
 <div id="ui"><button id="b0" class="on">スカイウェイク</button><button id="b1">〈ノクス〉</button><button id="b2">両方</button><button id="tf">変形</button><button id="rt" class="on">回転</button></div>
+<div id="slw"><span>巡航</span><input type="range" id="sl" min="0" max="1" step="0.005" value="0"><span>ホバー</span></div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {makeHero,makeRival} from './models.js?v=1';
+import {makeHero,makeRival} from './models.js?v=2';
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc9ccd6);scene.fog=new THREE.Fog(0xc9ccd6,30,80);
 const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.8;
@@ -36,13 +38,15 @@ function setView(v){view=v;for(let i=0;i<3;i++)document.getElementById('b'+i).cl
  ctl.target.set(0,1.6,0);cam.position.set(v===2?14:9,v===2?8:5,v===2?18:11);
  document.getElementById('nm').textContent=info[v][0];document.getElementById('ds').textContent=info[v][1]}
 for(let i=0;i<3;i++)document.getElementById('b'+i).onclick=()=>setView(i);
-document.getElementById('tf').onclick=e=>{mt=mt?0:1;e.target.classList.toggle('on',!!mt)};
+const sl=document.getElementById('sl');let drag=false;
+sl.oninput=()=>{drag=true;mt=m=+sl.value};sl.onchange=()=>{drag=false};
+document.getElementById('tf').onclick=e=>{mt=mt>.5?0:1;e.target.classList.toggle('on',mt>.5)};
 document.getElementById('rt').onclick=e=>{spin=!spin;e.target.classList.toggle('on',spin)};
 setView(0);window.__h={cam,ctl,hero,rival,set:(v,x)=>{mt=m=x;spin=false;setView(v)}};
 function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 let last=performance.now(),t=0;
 R.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
- m+=(mt-m)*Math.min(1,dt*2.2);hero.pose(m);rival.pose(m);
+ if(!drag){m+=Math.sign(mt-m)*Math.min(Math.abs(mt-m),dt*.55);sl.value=m}hero.pose(m);rival.pose(m);
  for(const o of[hero,rival]){if(spin)o.g.rotation.y+=dt*.35;o.g.position.y=1.8+m*.6+Math.sin(t*1.6)*.08;for(const f of o.flames)f.scale.set(1,1,(.18+m*.25)*(.85+Math.random()*.3))}
  ctl.update();R.render(scene,cam)});
 </script></body></html>
