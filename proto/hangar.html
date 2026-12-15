@@ -8,12 +8,20 @@ button.on{background:#ff6418}
 #name{position:fixed;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;color:#e9eef8;text-shadow:0 2px 10px #000;pointer-events:none}
 #name b{display:block;font-size:22px;letter-spacing:.1em}#name small{font-size:13px;opacity:.75}
 #slw{position:fixed;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);display:flex;gap:10px;justify-content:center;align-items:center;color:#cfd8e8;font:700 13px system-ui}#slw input{width:min(60vw,420px)}
-#back{position:fixed;top:12px;left:12px;color:#9fd8ff;font-size:14px}</style>
+#back{position:fixed;top:12px;left:12px;color:#9fd8ff;font-size:14px}
+#cams{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+#cams button{font-size:12px;padding:6px 12px}
+#stg{position:fixed;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);text-align:center;color:#e9eef8;font:700 14px system-ui;text-shadow:0 2px 8px #000;pointer-events:none}
+#stg i{font:700 11px monospace;color:#9fd8ff;font-style:normal;margin-left:8px;opacity:.7}
+body.lite #name,body.lite #stg,body.lite #slw{color:#1d2b40;text-shadow:none}body.lite #back,body.lite #stg i{color:#1857ad}
+@media(max-height:500px){#name small{display:none}#cams{flex-direction:row;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);right:8px}#stg{text-align:left;left:12px}}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <a id="back" href="./">← ゲームへ</a>
 <div id="name"><b id="nm"></b><small id="ds"></small></div>
 <div id="ui"><button id="b0" class="on">スカイウェイク</button><button id="b1">〈ノクス〉</button><button id="b2">両方</button><button id="tf">変形</button><button id="rt" class="on">回転</button></div>
+<div id="cams"><button id="lt">明るいスタジオ</button><button data-c="0">斜め</button><button data-c="1">横</button><button data-c="2">正面</button><button data-c="3">後ろ</button><button data-c="4">上</button></div>
+<div id="stg"><span id="st"></span><i id="tri"></i></div>
 <div id="slw"><span>巡航</span><input type="range" id="sl" min="0" max="1" step="0.005" value="0"><span>ホバー</span></div>
 <script type="module">
 import * as THREE from 'three';
@@ -23,7 +31,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {makeHero,makeRival} from './models.js?v=4';
+import {makeHero,makeRival} from './models.js?v=5';
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
 R.toneMappingExposure=.95;const scene=new THREE.Scene();scene.background=new THREE.Color(0x0c0f16);scene.fog=new THREE.Fog(0x0c0f16,22,70);
 const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;
@@ -34,14 +42,26 @@ for(const [c,i,x,y,z] of[[0x7fd4ff,1.3,-8,4,-9],[0xffa070,.8,9,3,8],[0xb8a8ff,.9
 const sun=new THREE.DirectionalLight(0xfff2e0,2.0);sun.position.set(6,12,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});scene.add(sun);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x151a24,roughness:.5,metalness:.4}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(60,40,0x2c5a78,0x1c2634);grid.position.y=.01;scene.add(grid);
+const grid2=new THREE.GridHelper(60,40,0x8fa6c0,0xb4c2d2);grid2.position.y=.01;grid2.visible=false;scene.add(grid2);
+let lite=false;document.getElementById('lt').onclick=e=>{lite=!lite;e.target.classList.toggle('on',lite);document.body.classList.toggle('lite',lite);
+ const c=lite?0xdfe6ee:0x0c0f16;scene.background.setHex(c);scene.fog.color.setHex(c);document.body.style.background=lite?'#dfe6ee':'#0c0f16';
+ floor.material.color.setHex(lite?0xcfd8e2:0x151a24);floor.material.metalness=lite?.1:.4;grid.visible=!lite;grid2.visible=lite;
+ scene.environmentIntensity=lite?.8:.45;R.toneMappingExposure=lite?1.0:.95;scene.fog.near=lite?60:22;scene.fog.far=lite?180:70;bloom.strength=lite?.08:.32}
 const hero=makeHero(),rival=makeRival();
 for(const [o,x] of[[hero,0],[rival,0]]){o.g.position.set(x,1.8,0);o.g.traverse(c=>{if(c.isMesh&&c.castShadow!==false)c.castShadow=true});scene.add(o.g)}
+const STG=[['01　巡航形態','02　ナセル解放・脚部回転','03　膝の引き出し・腕の展開','04　足首と爪先の展開・肘の伸展','05　手の展開・ガンポッド移送','06　ホバー形態'],
+ ['01　巡航形態','02　ポッドの固定解除','03　ポッド反転・脚部形成','04　膝の折り曲げ・鉤爪の展開','05　腕と鉤爪の展開','06　ホバー形態']];
+const tris=o=>{let t=0;o.g.traverse(c=>{if(c.isMesh){const g=c.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3}});return Math.round(t)};
+const CAM=[[1,.42,1],[1,.05,0],[0,.08,-1],[0,.22,1],[.001,1,0]];
+document.querySelectorAll('#cams [data-c]').forEach(b=>b.onclick=()=>{const [x,y,z]=CAM[+b.dataset.c],d=view===2?24:14,v=new THREE.Vector3(x,y,z).normalize().multiplyScalar(d);
+ spin=false;document.getElementById('rt').classList.remove('on');for(const o of[hero,rival])o.g.rotation.y=0;cam.position.copy(ctl.target).add(v)});
 const info=[['SKYWAKE','スカイウェイク — 直線基調の試作変形機'],['NOX','〈ノクス〉 — 曲面で構成されたヘイズの切り札'],['SKYWAKE × NOX','']];
 let view=0,m=0,mt=0,spin=true;
 function setView(v){view=v;for(let i=0;i<3;i++)document.getElementById('b'+i).classList.toggle('on',i===v);
  hero.g.visible=v!==1;rival.g.visible=v!==0;hero.g.position.x=v===2?-5:0;rival.g.position.x=v===2?6:0;
  ctl.target.set(0,1.6,0);cam.position.set(v===2?14:9,v===2?8:5,v===2?18:11);
- document.getElementById('nm').textContent=info[v][0];document.getElementById('ds').textContent=info[v][1]}
+ document.getElementById('nm').textContent=info[v][0];document.getElementById('ds').textContent=info[v][1];
+ document.getElementById('tri').textContent=(v===0?tris(hero):v===1?tris(rival):tris(hero)+tris(rival)).toLocaleString()+' TRI'}
 for(let i=0;i<3;i++)document.getElementById('b'+i).onclick=()=>setView(i);
 const sl=document.getElementById('sl');let drag=false;
 sl.oninput=()=>{drag=true;mt=m=+sl.value};sl.onchange=()=>{drag=false};
@@ -54,5 +74,6 @@ let last=performance.now(),t=0;
 R.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(!drag){m+=Math.sign(mt-m)*Math.min(Math.abs(mt-m),dt*.55);sl.value=m}hero.pose(m);rival.pose(m);
  for(const o of[hero,rival]){if(spin)o.g.rotation.y+=dt*.35;o.g.position.y=1.8+m*.6+Math.sin(t*1.6)*.08;for(const f of o.flames)f.scale.set(1,1,(.18+m*.25)*(.85+Math.random()*.3))}
+ document.getElementById('st').textContent=STG[view===1?1:0][[.02,.25,.45,.7,.98].filter(a=>m>=a).length];
  hero.tick(t);rival.tick(t);ctl.update();comp.render()});
 </script></body></html>

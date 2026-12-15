@@ -70,6 +70,14 @@ function bake(root){root.traverse(o=>{if(o.isMesh)return;const by=new Map();
   const geos=list.map(c=>{c.updateMatrix();const g=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();
    for(const a of Object.keys(g.attributes))if(a!=='position'&&a!=='normal')g.deleteAttribute(a);if(!g.attributes.normal)g.computeVertexNormals();g.applyMatrix4(c.matrix);return g});
   const mg=mergeGeometries(geos,false);if(!mg)continue;const m=new THREE.Mesh(mg,list[0].material);m.castShadow=list.some(c=>c.castShadow);o.add(m);for(const c of list)o.remove(c)}})}
+// layered joint hub facing ±x: outer disc, dark ring, gold ring, cap and a ring of bolts
+function hub(par,M,x,y,z,r,sd){const H=grp(par,x,y,z),cy=(rr,w,mat,d)=>put(H,new THREE.CylinderGeometry(rr,rr,w,24).rotateZ(PI/2),mat,sd*d,0,0);
+ cy(r,.06*r+.02,M.steel,0);cy(r*.82,.06,M.dark,.03);cy(r*.66,.035,M.gold,.06);cy(r*.42,.05,M.steel,.075);cy(r*.2,.04,M.dark,.1);
+ for(let k=0;k<8;k++){const a=k/8*PI*2;put(H,new THREE.CylinderGeometry(r*.07,r*.07,.05,6).rotateZ(PI/2),M.dark,sd*.05,sin(a)*r*.74,cos(a)*r*.74)}return H}
+// slatted vent on a face whose normal is n ('x','y'), centred at p, size u×v, n slats
+function vent(par,M,ax,sg,x,y,z,u,v,n){const H=grp(par,x,y,z);
+ if(ax==='x'){put(H,new THREE.BoxGeometry(.02,v,u),M.dark);for(let k=0;k<n;k++)put(H,new THREE.BoxGeometry(.03,v/(n*2.2),u*.92),M.steel,sg*.012,-v/2+v*(k+.5)/n,0)}
+ else{put(H,new THREE.BoxGeometry(u,.02,v),M.dark);for(let k=0;k<n;k++)put(H,new THREE.BoxGeometry(u*.92,.03,v/(n*2.2)),M.steel,0,sg*.012,-v/2+v*(k+.5)/n)}return H}
 const flameMat=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false});
 
 // joints: everything a limb is made of is already part of the airframe — nothing grows, parts only hinge, slide and unfold
@@ -128,9 +136,14 @@ export function makeHero(){
  for(const sd of[-1,1]){const S=g=>sd<0?mirrored(g):g;
   put(body,new THREE.BoxGeometry(.5,.62,1.95),M.blue,sd*.88,0,-.05);
   put(body,new THREE.BoxGeometry(.38,.46,.06),M.dark,sd*.88,0,-1.03);
+  {const fan=grp(body,sd*.88,0,-.99);put(fan,new THREE.CylinderGeometry(.19,.19,.03,24).rotateX(PI/2),M.steel);
+   for(let k=0;k<14;k++){const b=put(fan,new THREE.BoxGeometry(.035,.17,.012),M.dark,0,0,-.03,false);b.rotation.z=k/14*PI*2;b.translateY(.095);b.rotation.y=.5}
+   put(fan,new THREE.ConeGeometry(.06,.1,12).rotateX(-PI/2),M.steel,0,0,-.08)}
   put(body,new THREE.BoxGeometry(.54,.06,1.7),M.white,sd*.88,.33,.1);
   decal(body,SIDETEX,.9,.22,sd*1.136,-.12,.1,sd*PI/2);decal(body,WARNTEX,.3,.15,sd*1.136,.16,-.7,sd*PI/2);
   for(let k=0;k<3;k++)put(body,new THREE.BoxGeometry(.02,.38,.06),M.dark,sd*1.14,0,-.4+k*.22);
+  vent(body,M,'y',1,sd*.88,.36,.45,.34,.5,6);vent(body,M,'y',1,sd*.88,.36,-.4,.3,.22,3);
+  for(let k=0;k<5;k++)put(body,new THREE.CylinderGeometry(.018,.018,.02,6),M.steel,sd*(.88+.22),.365,-.6+k*.3);
   put(body,new THREE.BoxGeometry(.03,.66,.6),M.steel,sd*.61,0,-.8);                                         // splitter plate
   for(const [w,h,x,y] of[[.5,.04,0,.29],[.5,.04,0,-.29],[.04,.62,.23,0],[.04,.62,-.23,0]])put(body,new THREE.BoxGeometry(w,h,.06),M.steel,sd*.88+x,y,-1.05);
   put(body,new THREE.BoxGeometry(.3,.4,.05),M.steel,sd*.88,0,-.86).rotation.x=.5;                         // intake ramp
@@ -159,9 +172,14 @@ export function makeHero(){
   const hip=grp(body,sd*.87,-.42,.92);hip.rotation.order='ZYX';
   put(hip,loft([[0,ns(.26,.62,0)],[1.1,ns(.26,.6,.02)]]),M.white);                                       // thigh (front half of nacelle)
   put(hip,new THREE.BoxGeometry(.03,.3,.8),M.blue,sd*.27,.35,.55);
-  put(hip,new THREE.CylinderGeometry(.16,.16,.56,8).rotateZ(PI/2),M.steel,0,.1,.08);                     // hip joint
+  put(hip,new THREE.CylinderGeometry(.16,.16,.56,16).rotateZ(PI/2),M.steel,0,.1,.08);                    // hip joint
+  for(const f of[-1,1])hub(hip,M,f*.28,.1,.08,.17,f);
+  vent(hip,M,'x',sd,sd*.275,.12,.55,.6,.16,4);
+  for(let k=0;k<3;k++)put(hip,new THREE.CylinderGeometry(.02,.02,.02,6).rotateZ(PI/2),M.steel,sd*.27,.52,.25+k*.3);
   const knee=grp(hip,0,.31,1.1);
-  put(knee,new THREE.CylinderGeometry(.21,.21,.48,8).rotateZ(PI/2),M.steel);                              // knee joint
+  put(knee,new THREE.CylinderGeometry(.21,.21,.48,16).rotateZ(PI/2),M.steel);                             // knee joint
+  for(const f of[-1,1])hub(knee,M,f*.25,0,0,.25,f);
+  vent(knee,M,'y',-1,0,-.36,.25,.32,.2,4);
   put(knee,loft([[0,ns(.25,.3,-.3)],[1.0,ns(.23,.26,-.27)]]),M.white);                                    // shin (rear half of nacelle)
   put(knee,new THREE.BoxGeometry(.5,.1,.75),M.blue,0,-.3,.55);                                            // shin armour (faces forward in hover)
   put(knee,new THREE.BoxGeometry(.04,.22,.6),M.blue,sd*.25,.05,.5);
@@ -173,6 +191,7 @@ export function makeHero(){
   put(ank,new THREE.CylinderGeometry(.22,.22,.44,12,1,true).rotateX(PI/2),M.dark,0,0,.22);                // nozzle = foot
   for(let k=0;k<12;k++){const a=k/12*PI*2,pt=put(ank,new THREE.BoxGeometry(.1,.025,.42).translate(0,0,.21),M.steel,cos(a)*.25,sin(a)*.25,.02);pt.rotation.z=a+PI/2;pt.rotateX(-.12)}
   put(ank,new THREE.CylinderGeometry(.2,.2,.05,12).rotateX(PI/2),M.steel,0,0,.08);
+  for(const f of[-1,1])hub(ank,M,f*.25,0,.05,.13,f);
   put(ank,new THREE.CircleGeometry(.2,24),new THREE.MeshBasicMaterial({color:0x7fd8ff}),0,0,.3,false);
   for(let k=0;k<10;k++){const bl=put(ank,new THREE.BoxGeometry(.03,.17,.01),M.steel,0,0,.31,false);bl.rotation.z=k/10*PI*2;bl.translateY(.09);bl.rotation.y=.4}
   put(ank,new THREE.CircleGeometry(.06,12),new THREE.MeshBasicMaterial({color:0xffffff}),0,0,.32,false);
@@ -182,14 +201,16 @@ export function makeHero(){
   legs.push({hip,knee,ank,toe,heel,sd,sA,sB,a1,a2});
   // ---- ARM: stowed flat in the belly bay, pointing aft; the hand hides inside the forearm
   const sh=grp(body,sd*.3,-.42,-1.05);
-  put(sh,new THREE.BoxGeometry(.28,.26,.3),M.steel);
+  put(sh,new THREE.BoxGeometry(.28,.26,.3),M.steel);hub(sh,M,sd*.15,0,0,.15,sd);
   const up=grp(sh);put(up,new THREE.BoxGeometry(.24,.22,.95).translate(0,0,.5),M.white);
-  const el=grp(up,0,0,.97);put(el,new THREE.CylinderGeometry(.13,.13,.3,8).rotateZ(PI/2),M.steel);
+  const el=grp(up,0,0,.97);put(el,new THREE.CylinderGeometry(.13,.13,.3,16).rotateZ(PI/2),M.steel);for(const f of[-1,1])hub(el,M,f*.15,0,0,.14,f);
+  vent(el,M,'x',sd,sd*.145,.02,.3,.3,.14,3);
   put(el,new THREE.BoxGeometry(.26,.24,1.0).translate(0,0,.52),M.white);put(el,new THREE.BoxGeometry(.3,.27,.5),M.blue,0,.01,.62);
   const hd=grp(el,0,0,.7);
   put(hd,new THREE.BoxGeometry(.2,.08,.22).translate(0,0,.11),M.dark);put(hd,new THREE.BoxGeometry(.22,.05,.16).translate(0,0,.13),M.blue,0,.06,0);
   put(el,new THREE.BoxGeometry(.05,.12,.4),M.dark,sd*.14,0,.3);
-  const fingers=[];for(let k=0;k<4;k++){const fg=grp(hd,-.075+k*.05,0,.22);put(fg,new THREE.BoxGeometry(.035,.04,.18).translate(0,0,.09),M.steel);fingers.push(fg)}
+  const fingers=[];for(let k=0;k<4;k++){const fg=grp(hd,-.075+k*.05,0,.22);put(fg,new THREE.BoxGeometry(.035,.04,.1).translate(0,0,.05),M.steel);put(fg,new THREE.BoxGeometry(.04,.03,.03),M.dark,0,.02,.1);
+   const f2=grp(fg,0,0,.1);put(f2,new THREE.BoxGeometry(.032,.036,.09).translate(0,0,.045),M.steel);put(f2,new THREE.BoxGeometry(.028,.02,.03),M.blue,0,.02,.075);fg.userData.f2=f2;fingers.push(fg)}
   const th=grp(hd,sd*.11,0,.06);th.rotation.y=sd*.6;put(th,new THREE.BoxGeometry(.04,.04,.14).translate(0,0,.07),M.steel);fingers.push(th);
   if(sd>0){grip=new THREE.Object3D();grip.position.set(0,-.12,.16);grip.rotation.y=PI;hd.add(grip)}
   arms.push({sh,up,el,hd,fingers,sd,qU:qAim(sd*.8,-.5,-.35),qF:qAim(sd*.22,-.12,-1)});
@@ -207,7 +228,7 @@ export function makeHero(){
    _p.copy(l.a2).applyQuaternion(l.knee.quaternion).add(l.knee.position);const mid=_s.lerpVectors(l.a1,_p,.55).clone();l.sA.set(l.a1,mid);l.sB.set(_p,_s.lerpVectors(_p,l.a1,.6).clone())}
   for(const a of arms){a.sh.position.set(a.sd*lerp(.3,.6,sA),lerp(-.42,-.52,sA),lerp(-1.05,-.95,sA));
    a.up.quaternion.slerpQuaternions(QI,a.qU,sA);a.el.quaternion.slerpQuaternions(QI,a.qE,sE);
-   a.hd.position.z=lerp(.7,1.08,sH);a.fingers.forEach((f,i)=>f.rotation.x=i<4?lerp(1.5,.25,sH):0)}
+   a.hd.position.z=lerp(.7,1.08,sH);a.fingers.forEach((f,i)=>{f.rotation.x=i<4?lerp(1.3,.2,sH):0;if(f.userData.f2)f.userData.f2.rotation.x=lerp(1.4,.35,sH)})}
   if(sG>0){g.updateMatrixWorld(true);relPose(body,grip,gpP,gpQ);gp.position.lerpVectors(GP0,gpP,sG);gp.quaternion.slerpQuaternions(QI,gpQ,sG)}
   else{gp.position.copy(GP0);gp.quaternion.identity()}}
  bake(g);pose(0);
