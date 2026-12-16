@@ -194,17 +194,17 @@ export function makeHero(){
   put(body,new THREE.BoxGeometry(.32,.03,1.05),M.dark,sd*.87,-.33,1.45);
   const hip=grp(rail);hip.rotation.order='ZYX';hip.name='Thigh_'+(sd<0?'L':'R');
   put(rail,new THREE.BoxGeometry(.36,.14,.3),M.dark,0,-.06,0);                                             // rail carriage
-  put(hip,loft([[0,ns(.26,.62,0)],[1.1,ns(.26,.6,.02)]]),M.white);                                       // thigh (front half of nacelle)
+  put(hip,loft([[0,ns(.3,.64,-.02)],[1.1,ns(.3,.62,0)]]),M.white);                                       // thigh (front half of nacelle)
   put(hip,new THREE.BoxGeometry(.03,.3,.8),M.blue,sd*.27,.35,.55);
   put(hip,new THREE.CylinderGeometry(.16,.16,.56,16).rotateZ(PI/2),M.steel,0,.1,.08);                    // hip joint
-  for(const f of[-1,1])hub(hip,M,f*.28,.1,.08,.17,f);
-  vent(hip,M,'x',sd,sd*.275,.12,.55,.6,.16,4);
+  for(const f of[-1,1])hub(hip,M,f*.32,.1,.08,.19,f);
+  vent(hip,M,'x',sd,sd*.315,.12,.55,.6,.16,4);
   for(let k=0;k<3;k++)put(hip,new THREE.CylinderGeometry(.02,.02,.02,6).rotateZ(PI/2),M.steel,sd*.27,.52,.25+k*.3);
   const knee=grp(hip,0,.31,1.1);
   put(knee,new THREE.CylinderGeometry(.21,.21,.48,16).rotateZ(PI/2),M.steel);                             // knee joint
-  for(const f of[-1,1])hub(knee,M,f*.25,0,0,.25,f);
+  for(const f of[-1,1])hub(knee,M,f*.3,0,0,.27,f);
   vent(knee,M,'y',-1,0,-.36,.25,.32,.2,4);
-  put(knee,loft([[0,ns(.25,.3,-.3)],[1.0,ns(.23,.26,-.27)]]),M.white);                                    // shin (rear half of nacelle)
+  put(knee,loft([[-.25,ns(.27,.28,-.28)],[0,ns(.29,.32,-.32)],[1.0,ns(.28,.3,-.3)]]),M.white);                                    // shin (rear half of nacelle)
   put(knee,new THREE.BoxGeometry(.5,.1,.75),M.blue,0,-.3,.55);                                            // shin armour (faces forward in hover)
   put(knee,new THREE.BoxGeometry(.04,.22,.6),M.blue,sd*.25,.05,.5);
   put(knee,new THREE.ConeGeometry(.06,.9,4).rotateX(PI/2),M.gold,sd*.16,.3,.7);                           // heel spike
@@ -212,16 +212,16 @@ export function makeHero(){
   put(knee,new THREE.BoxGeometry(.08,.3,.4),M.dark,-sd*.25,.05,.75);
   const sA=strut(hip,.05,M.steel),sB=strut(hip,.03,M.gold),a1=new THREE.Vector3(sd*.3,.5,.45),a2=new THREE.Vector3(sd*.29,.08,.45);
   const ank=grp(knee,0,0,1.0);
-  put(ank,new THREE.CylinderGeometry(.22,.22,.44,12,1,true).rotateX(PI/2),M.dark,0,0,.22);                // nozzle = foot
-  for(let k=0;k<12;k++){const a=k/12*PI*2,pt=put(ank,new THREE.BoxGeometry(.1,.025,.42).translate(0,0,.21),M.steel,cos(a)*.25,sin(a)*.25,.02);pt.rotation.z=a+PI/2;pt.rotateX(-.12)}
-  put(ank,new THREE.CylinderGeometry(.2,.2,.05,12).rotateX(PI/2),M.steel,0,0,.08);
+  put(ank,new THREE.CylinderGeometry(.3,.27,.5,16,1,true).rotateX(PI/2),M.dark,0,0,.25);                // nozzle = foot
+  for(let k=0;k<14;k++){const a=k/14*PI*2,pt=put(ank,new THREE.BoxGeometry(.13,.03,.5).translate(0,0,.25),M.steel,cos(a)*.32,sin(a)*.32,.02);pt.rotation.z=a+PI/2;pt.rotateX(-.12)}
+  put(ank,new THREE.CylinderGeometry(.3,.3,.06,16).rotateX(PI/2),M.steel,0,0,.08);
   for(const f of[-1,1])hub(ank,M,f*.25,0,.05,.13,f);
-  put(ank,new THREE.CircleGeometry(.2,24),new THREE.MeshBasicMaterial({color:0x7fd8ff}),0,0,.3,false);
+  put(ank,new THREE.CircleGeometry(.26,24),new THREE.MeshBasicMaterial({color:0x7fd8ff}),0,0,.3,false);
   for(let k=0;k<10;k++){const bl=put(ank,new THREE.BoxGeometry(.03,.17,.01),M.steel,0,0,.31,false);bl.rotation.z=k/10*PI*2;bl.translateY(.09);bl.rotation.y=.4}
   put(ank,new THREE.CircleGeometry(.06,12),new THREE.MeshBasicMaterial({color:0xffffff}),0,0,.32,false);
   for(const [r,c,o] of[[.26,0x2fa8ff,.7],[.12,0xffffff,.9]]){const f=put(ank,new THREE.ConeGeometry(r,2.6,12,1,true).translate(0,1.3,0).rotateX(PI/2),flameMat(c),0,0,.44,false);f.material.opacity=o;flames.push(f)}
-  const toe=grp(ank,0,-.26,.42),heel=grp(ank,0,.26,.42);                                                  // nozzle petals → toe / heel plates
-  put(toe,new THREE.BoxGeometry(.5,.06,.5).translate(0,0,-.25),M.blue);put(heel,new THREE.BoxGeometry(.42,.06,.42).translate(0,0,-.21),M.blue);
+  const toe=grp(ank,0,-.33,.5),heel=grp(ank,0,.33,.5);                                                  // nozzle petals → toe / heel plates
+  put(toe,new THREE.BoxGeometry(.64,.07,.66).translate(0,0,-.33),M.blue);put(toe,new THREE.BoxGeometry(.5,.08,.12),M.dark,0,-.01,-.62);put(heel,new THREE.BoxGeometry(.56,.07,.52).translate(0,0,-.26),M.blue);
   knee.name='Shin_'+(sd<0?'L':'R');ank.name='Foot_Nozzle_'+(sd<0?'L':'R');rig.push(rail,hip,knee,ank);
   legs.push({rail,hip,knee,ank,toe,heel,sd,sA,sB,a1,a2});
   // ---- ARM: stowed flat in the belly bay, pointing aft; the hand hides inside the forearm
@@ -273,7 +273,7 @@ export function makeHero(){
   const sL=stage(m,0,.45),sK=stage(m,.2,.6),sF=stage(m,.4,.75),sA=stage(m,.25,.65),sE=stage(m,.45,.8),sH=stage(m,.65,.95),sG=stage(m,.72,1);
   const hA=stage(u,0,.45),hX=stage(u,0,.25),hY=stage(u,.15,.4),hN=stage(u,.2,.52),hC=stage(u,.05,.24),hWt=stage(u,.5,.8),hT=stage(u,.2,.45),hB=stage(u,.3,.7),hW=stage(u,.35,.65),
    hP=stage(u,.2,.8),hR=stage(u,.3,.65),hL=stage(u,.3,.8),hF=stage(u,.6,.9),hH=stage(u,.6,.95);
-  body.rotation.x=lerp(.25*sL,PI/2,hP);
+  body.rotation.x=lerp(.06*sL,PI/2,hP);
   nose.rotation.x=-PI*hN;back.rotation.x=-2.79*hB;
   for(const t of tails)t.tl.rotation.z=-t.sd*(.28+1.2*hT);
   for(const w of wings){w.wp.rotation.y=w.sd*1.25*hW;w.wp.position.y=.45*hW}
@@ -282,8 +282,8 @@ export function makeHero(){
   pelvis.position.set(0,-.25,.95+.85*hR);
   for(const s of wst){_p.set(s.a.x,-.2,pelvis.position.z-.15);s.o.set(s.a,_s.lerpVectors(s.a,_p,.6).clone());s.i.set(_p.clone(),_s.lerpVectors(_p,s.a,.6).clone())}
   for(const s of nst){_p.copy(s.b).applyQuaternion(nose.quaternion).add(nose.position);_s.lerpVectors(s.a,_p,.6);const mid=_s.clone();s.o.set(s.a,mid);s.i.set(_p.clone(),_s.lerpVectors(_p,s.a,.55).clone())}
-  for(const l of legs){l.rail.position.set(l.sd*(.87-.07*hR),-.42,.92+.95*hR);l.knee.position.z=1.1+.22*hL;
-   l.hip.rotation.set(lerp(.8*sL,.12,hL),0,lerp(l.sd*.2*sL,l.sd*.04,hL));l.knee.rotation.x=lerp(.95*sK,-.14,hL);l.ank.rotation.x=lerp(-.45*sF,.02,hL);
+  for(const l of legs){l.rail.position.set(l.sd*(.87-.07*hR),-.42,.92+.95*hR);l.knee.position.z=1.1+.28*sK+.22*hL;
+   l.hip.rotation.set(lerp(1.85*sL,.12,hL),0,lerp(l.sd*.1*sL,l.sd*.04,hL));l.knee.rotation.x=lerp(-.38*sK,-.14,hL);l.ank.rotation.x=lerp(.08*sF,.02,hL);
    l.toe.rotation.x=lerp(-1.35*sF,-1.57,hF);l.heel.rotation.x=lerp(1.1*sF,1.5,hF);
    _p.copy(l.a2).applyQuaternion(l.knee.quaternion).add(l.knee.position);const mid=_s.lerpVectors(l.a1,_p,.55).clone();l.sA.set(l.a1,mid);l.sB.set(_p,_s.lerpVectors(_p,l.a1,.6).clone())}
   for(const a of arms){a.sh.position.set(a.sd*lerp(lerp(.3,.6,sA),1.32,hX),lerp(lerp(-.42,-.52,sA),-.15,hY),lerp(lerp(-1.05,-.95,sA),-.72,hY));
