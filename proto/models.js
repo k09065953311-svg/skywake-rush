@@ -92,208 +92,112 @@ function pivot(par,name,x,y,z){const p=grp(par,x,y,z);p.name=name;return [p,grp(
 function relPose(root,obj,pos,quat){_m.copy(root.matrixWorld).invert().multiply(obj.matrixWorld);_m.decompose(pos,quat,_s)}
 
 // ============================== player: SKYWAKE ==============================
-// Fighter → hover (GERWALK-style):
-//  1 the engine nacelles unlock and swing down at the hip: they ARE the legs (thigh + shin), the nozzles are the feet
-//  2 the knees fold backwards (reverse joint), the nozzle petals open into toe and heel plates
-//  3 the arms, stowed flat under the belly, drop out of the fuselage, swing aft-and-out to clear the legs, then forward
-//  4 the hands slide out of the forearms, fingers open, and the right hand takes the gun pod from the belly
 export function makeHero(){
+ // SKYWAKE — fixed-wing fighter after the concept sheet: long chined nose, framed green canopy, boxy grilled intakes,
+ // twin round engines, canted twin tails, cranked wings with orange tips, two tail stingers. No transformation:
+ // pose(m) only opens the air brake, drops the flaps and vectors the nozzles down for hover / hard braking.
  const F={flatShading:true},M={
-  white:panelize(new THREE.MeshStandardMaterial({color:0xe3e7ee,metalness:.32,roughness:.4,...F}),3.2,.42),
-  blue:panelize(new THREE.MeshStandardMaterial({color:0x2d44b4,metalness:.4,roughness:.36,...F}),3.2,.3,.1),
-  orange:new THREE.MeshStandardMaterial({color:0xff6418,metalness:.25,roughness:.4,emissive:0x501500,...F}),
-  dark:new THREE.MeshStandardMaterial({color:0x272b33,metalness:.7,roughness:.45,...F}),
-  steel:new THREE.MeshStandardMaterial({color:0x6c7480,metalness:.8,roughness:.35,...F}),
-  glass:new THREE.MeshPhysicalMaterial({color:0x37b6c0,metalness:.1,roughness:.03,transparent:true,opacity:.5,clearcoat:1,envMapIntensity:1.6,emissive:0x052a2e,...F}),
+  white:panelize(new THREE.MeshStandardMaterial({color:0xe6e9ef,metalness:.3,roughness:.42,...F}),3.4,.45),
+  blue:panelize(new THREE.MeshStandardMaterial({color:0x3346b8,metalness:.38,roughness:.36,...F}),3.4,.32,.1),
+  orange:new THREE.MeshStandardMaterial({color:0xff6a1a,metalness:.25,roughness:.4,emissive:0x4a1400,...F}),
+  dark:new THREE.MeshStandardMaterial({color:0x262a31,metalness:.7,roughness:.45,...F}),
+  steel:new THREE.MeshStandardMaterial({color:0x737b87,metalness:.85,roughness:.32,...F}),
+  gun:new THREE.MeshStandardMaterial({color:0x3b4048,metalness:.8,roughness:.38,...F}),
+  glass:new THREE.MeshPhysicalMaterial({color:0x2f8f86,metalness:.1,roughness:.04,transparent:true,opacity:.62,clearcoat:1,envMapIntensity:1.8,emissive:0x04201c,...F}),
   lamp:new THREE.MeshBasicMaterial({color:0xa8fbff}),red:new THREE.MeshBasicMaterial({color:0xff3b30}),
   gold:new THREE.MeshStandardMaterial({color:0xcaa055,metalness:.85,roughness:.3,...F})};
- const TAILTEX=decalTex((x,w,h)=>{x.fillStyle='#1f2a5a';x.font='900 150px Arial';x.textBaseline='middle';x.fillText('07',20,h*.55);
-   x.font='700 44px Arial';x.fillText('SW-07',230,h*.3);x.fillStyle='#ff6418';x.beginPath();x.moveTo(240,170);x.lineTo(470,110);x.lineTo(470,140);x.lineTo(300,200);x.closePath();x.fill()});
+ const TAILTEX=decalTex((x,w,h)=>{x.fillStyle='#1f2a6a';x.font='900 150px Arial';x.textBaseline='middle';x.fillText('07',20,h*.55);
+   x.font='700 44px Arial';x.fillText('SW-07',230,h*.3);x.fillStyle='#ff6a1a';x.beginPath();x.moveTo(240,170);x.lineTo(470,110);x.lineTo(470,140);x.lineTo(300,200);x.closePath();x.fill()});
  const SIDETEX=decalTex((x,w,h)=>{x.fillStyle='#f2f4f8';x.font='900 120px Arial';x.textBaseline='middle';x.fillText('SKYWAKE',14,h*.52)},1024,256);
- const WARNTEX=decalTex((x,w,h)=>{for(let i=-2;i<12;i++){x.fillStyle=i%2?'#111':'#ffcc00';x.beginPath();x.moveTo(i*40,0);x.lineTo(i*40+40,0);x.lineTo(i*40+40-60,h);x.lineTo(i*40-60,h);x.fill()}
-   x.fillStyle='#111';x.fillRect(0,h*.3,w,h*.4);x.fillStyle='#ffcc00';x.font='700 70px Arial';x.textBaseline='middle';x.fillText('DANGER',60,h*.52)},512,256);
- const g=new THREE.Group(),body=grp(g);g.name='Root';body.name='Body_Core';
- // hinge A: the nose folds under the belly (chest plate); backpack (keel + tails) flips onto the back
- const [nose,N]=pivot(body,'Nose_Base',0,-.45,-.95),[back,B]=pivot(body,'Backpack_Base',0,.45,.6);
- const tails=[],wings=[],rig=[body,nose,back];
- // ---- fixed airframe: nose, cockpit, intakes, dorsal keel with the tails, wings
- put(N,loft([[-2.32,hexs(.49,.37,.29)],[-.95,hexs(.6,.44,.36)]]),M.white);
- // the nose cone telescopes back into the nose before it folds, so the chest plate stays short
- const NT=grp(N);NT.name='Cockpit_Tip';
- put(NT,loft([[-4.25,hexs(.05,.03,.03)],[-3.4,hexs(.3,.2,.16)],[-2.3,hexs(.48,.36,.28)],[-1.9,hexs(.5,.37,.29)]]),M.white);
- put(NT,new THREE.BoxGeometry(.98,.03,.03),M.dark,0,0,-2.3);
- put(body,loft([[-.95,hexs(.6,.44,.36)],[.2,hexs(.62,.44,.38)],[.95,hexs(.58,.42,.3)]]),M.white);
- put(N,new THREE.BoxGeometry(.9,.06,.06),M.dark,0,-.36,-.98);                                              // nose hinge knuckle
- for(const f of[-1,1])hub(N,M,f*.46,-.4,-1.0,.1,f);
- const low=(w,b)=>[[w*1.03,.07],[-w*1.03,.07],[-w*.58,-b*1.04],[w*.58,-b*1.04]];
- put(NT,loft([[-3.5,low(.27,.15)],[-2.3,low(.48,.28)]]),M.blue);put(N,loft([[-2.32,low(.485,.285)],[-1.15,low(.6,.36)]]),M.blue);
- const cs=(w,h)=>[[w,0],[w*.5,h],[-w*.5,h],[-w,0],[0,-.1]];
- put(N,loft([[-2.75,cs(.06,.03)],[-2.2,cs(.26,.2)],[-1.6,cs(.32,.3)],[-1.0,cs(.3,.27)]]),M.glass,0,.34,0);
- put(body,loft([[-.95,cs(.29,.25)],[-.4,cs(.24,.2)],[.1,cs(.13,.1)]]),M.white,0,.34,0);                        // spine fairing behind the canopy
- put(N,new THREE.BoxGeometry(.5,.05,.07),M.dark,0,.62,-1.6);
- put(N,new THREE.BoxGeometry(.52,.05,.07),M.dark,0,.6,-1.02);
- for(const sd of[-1,1])put(N,new THREE.BoxGeometry(.035,.035,1.75),M.dark,sd*.29,.35,-1.88);              // canopy rails
- put(N,new THREE.BoxGeometry(.3,.3,.42),M.dark,0,.42,-1.55);                                            // seat
- put(N,new THREE.SphereGeometry(.12,10,8),M.white,0,.6,-1.72);                                          // pilot helmet
- put(N,new THREE.SphereGeometry(.105,10,8,-.9,1.8,1.0,1.0),M.gold,0,.6,-1.74);                          // visor
- put(NT,new THREE.CylinderGeometry(.012,.012,.7,5).rotateX(PI/2),M.steel,0,0,-4.55);                     // pitot
- put(NT,new THREE.SphereGeometry(.075,10,8),M.glass,0,-.13,-2.85);                                       // sensor ball
- put(body,new THREE.BoxGeometry(.03,.22,.3).translate(0,.11,0),M.dark,0,.5,.5).rotation.x=-.5;              // antenna blade
- put(B,new THREE.SphereGeometry(.045,8,6),M.red,0,.52,1.7,false);                                       // anti-collision light
- for(let k=0;k<2;k++)put(B,new THREE.BoxGeometry(.18,.03,.22),M.dark,0,.53-.03*k,1.0+k*.35);           // dorsal vents
- put(B,loft([[.6,hexs(.56,.42,.05)],[2.2,hexs(.5,.36,.05)],[3.05,hexs(.32,.28,.05)]]),M.white);       // dorsal keel
- put(body,loft([[-.3,cs(.16,.05)],[.6,cs(.28,.17)]]),M.white,0,.36,0);
- put(B,loft([[.6,cs(.28,.17)],[2.4,cs(.26,.14)],[3.0,cs(.12,.05)]]),M.white,0,.36,0);
- put(B,new THREE.BoxGeometry(.7,.07,.07),M.dark,0,.47,.62);for(const f of[-1,1])hub(B,M,f*.36,.45,.6,.09,f);   // backpack hinge
- put(B,new THREE.BoxGeometry(1.1,.05,2.2),M.dark,0,-.06,1.95);                                          // leg bay ceiling
- put(body,new THREE.BoxGeometry(.7,.05,1.9),M.dark,0,-.36,-.15);                                           // arm bay
- const flames=[],legs=[];let grip=null;const arms=[];
+ const TIPTEX=decalTex((x,w,h)=>{x.fillStyle='#fff';for(let i=0;i<3;i++)x.fillRect(40+i*150,h*.3,90,h*.4);x.fillRect(40,h*.3,40,h*.55)},512,128);
+ const g=new THREE.Group(),body=grp(g);g.name='Root';
+ // chined fuselage section: flat flanks, sharp chine at y=0, narrow keel
+ const ch=(w,t,b)=>[[w,0],[w*.74,t*.72],[w*.36,t],[-w*.36,t],[-w*.74,t*.72],[-w,0],[-w*.62,-b],[w*.62,-b]];
+ put(body,loft([[-4.7,ch(.05,.04,.03)],[-4.25,ch(.2,.13,.11)],[-3.2,ch(.4,.28,.22)],[-2.0,ch(.55,.38,.3)],[-.7,ch(.62,.42,.35)],
+  [1.0,ch(.6,.42,.36)],[2.6,ch(.5,.36,.32)],[3.45,ch(.38,.3,.26)]]),M.white);
+ const low=(w,b)=>[[w*1.02,.02],[-w*1.02,.02],[-w*.64,-b*1.03],[w*.64,-b*1.03]];
+ put(body,loft([[-4.0,low(.26,.15)],[-3.2,low(.41,.23)],[-2.0,low(.56,.31)],[-1.0,low(.62,.35)]]),M.blue);        // blue chin below the cockpit
+ for(const sd of[-1,1])put(body,new THREE.BoxGeometry(.02,.04,2.6),M.dark,sd*.5,.0,-2.6).rotation.y=-sd*.09;     // chine line
+ // canopy: framed two-piece glass
+ const cs=(w,h)=>[[w,0],[w*.62,h*.82],[w*.25,h],[-w*.25,h],[-w*.62,h*.82],[-w,0]];
+ put(body,loft([[-3.25,cs(.07,.03)],[-2.7,cs(.27,.2)],[-2.0,cs(.36,.3)],[-1.3,cs(.36,.3)],[-.75,cs(.26,.2)],[-.35,cs(.1,.06)]]),M.glass,0,.36,0);
+ for(const [z,w,h] of[[-2.7,.28,.21],[-2.05,.37,.31],[-1.35,.37,.31],[-.78,.27,.21]])put(body,loft([[z-.03,cs(w,h)],[z+.03,cs(w,h)]]),M.dark,0,.355,0);
+ for(const sd of[-1,1])put(body,new THREE.BoxGeometry(.035,.035,2.5),M.dark,sd*.3,.36,-1.8);
+ put(body,new THREE.BoxGeometry(.3,.3,.45),M.dark,0,.45,-1.95);put(body,new THREE.SphereGeometry(.12,10,8),M.white,0,.64,-2.15);
+ put(body,new THREE.SphereGeometry(.105,10,8,-.9,1.8,1.0,1.0),M.gold,0,.64,-2.17);
+ put(body,new THREE.CylinderGeometry(.012,.012,.7,5).rotateX(PI/2),M.steel,0,0,-5.0);                            // pitot
+ put(body,new THREE.SphereGeometry(.07,10,8),M.glass,0,-.18,-3.4);                                              // sensor ball
+ // dorsal spine + air brake
+ put(body,loft([[-.4,cs(.22,.08)],[.6,cs(.34,.2)],[2.4,cs(.3,.16)],[3.2,cs(.14,.05)]]),M.white,0,.38,0);
+ const brake=grp(body,0,.58,.3);put(brake,new THREE.BoxGeometry(.56,.04,.9).translate(0,0,.45),M.blue);
+ put(brake,new THREE.BoxGeometry(.42,.03,.6).translate(0,-.03,.45),M.dark);
+ put(body,new THREE.BoxGeometry(.03,.22,.3).translate(0,.11,0),M.dark,0,.6,1.6).rotation.x=-.5;                 // antenna
+ put(body,new THREE.SphereGeometry(.045,8,6),M.red,0,.62,2.3,false);                                            // anti-collision light
+ // gun: muzzle in a port on the right of the nose
+ put(body,new THREE.BoxGeometry(.06,.1,.5),M.dark,.52,.08,-2.6);put(body,new THREE.CylinderGeometry(.03,.03,.3,8).rotateX(PI/2),M.gun,.55,.08,-2.95);
+ const gp=grp(body,.55,.08,-3.1);
+ const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:0xfff0a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));muzzle.visible=false;gp.add(muzzle);
+ const flames=[],noz=[],flaps=[];
  for(const sd of[-1,1]){const S=g=>sd<0?mirrored(g):g;
-  put(body,new THREE.BoxGeometry(.5,.62,1.95),M.blue,sd*.88,0,-.05);
-  put(body,new THREE.BoxGeometry(.38,.46,.06),M.dark,sd*.88,0,-1.03);
-  {const fan=grp(body,sd*.88,0,-.99);put(fan,new THREE.CylinderGeometry(.19,.19,.03,24).rotateX(PI/2),M.steel);
-   for(let k=0;k<14;k++){const b=put(fan,new THREE.BoxGeometry(.035,.17,.012),M.dark,0,0,-.03,false);b.rotation.z=k/14*PI*2;b.translateY(.095);b.rotation.y=.5}
-   put(fan,new THREE.ConeGeometry(.06,.1,12).rotateX(-PI/2),M.steel,0,0,-.08)}
-  put(body,new THREE.BoxGeometry(.54,.06,1.7),M.white,sd*.88,.33,.1);
-  decal(body,SIDETEX,.9,.22,sd*1.136,-.12,.1,sd*PI/2);decal(body,WARNTEX,.3,.15,sd*1.136,.16,-.7,sd*PI/2);
-  for(let k=0;k<3;k++)put(body,new THREE.BoxGeometry(.02,.38,.06),M.dark,sd*1.14,0,-.4+k*.22);
-  vent(body,M,'y',1,sd*.88,.36,.45,.34,.5,6);vent(body,M,'y',1,sd*.88,.36,-.4,.3,.22,3);
-  for(let k=0;k<5;k++)put(body,new THREE.CylinderGeometry(.018,.018,.02,6),M.steel,sd*(.88+.22),.365,-.6+k*.3);
-  put(body,new THREE.BoxGeometry(.03,.66,.6),M.steel,sd*.61,0,-.8);                                         // splitter plate
-  for(const [w,h,x,y] of[[.5,.04,0,.29],[.5,.04,0,-.29],[.04,.62,.23,0],[.04,.62,-.23,0]])put(body,new THREE.BoxGeometry(w,h,.06),M.steel,sd*.88+x,y,-1.05);
-  put(body,new THREE.BoxGeometry(.3,.4,.05),M.steel,sd*.88,0,-.86).rotation.x=.5;                         // intake ramp
-  put(N,S(plate([[.3,-3.3],[.6,-1.6],[.68,-1.0],[.6,-1.0]],.02)),M.white);                           // nose strake
-  put(N,new THREE.BoxGeometry(.02,.03,.35),M.lamp,sd*.64,.06,-2.1,false);                               // formation lights
-  put(body,new THREE.BoxGeometry(.02,.03,.35),M.lamp,sd*1.14,.24,.3,false);
-  const wp=grp(body,sd*1.15,.0,.3);wp.name='Wing_'+(sd<0?'L':'R');wings.push({wp,sd});rig.push(wp);
-  const [wt,W]=pivot(wp,'Wing_Tip_'+(sd<0?'L':'R'),sd*1.3,0,0);wings[wings.length-1].wt=wt;rig.push(wt);
-  put(wp,S(plateB([[0,-.9],[.5,-.1],[1.3,.411],[1.3,1.707],[.9,1.75],[0,2.0]],.06)),M.white);
-  put(W,S(plateB([[1.3,.411],[2.3,1.05],[2.3,1.6],[1.3,1.707]],.06)),M.white);
-  put(wp,new THREE.CylinderGeometry(.045,.045,1.25,8).rotateX(PI/2),M.steel,sd*1.3,0,1.06);                 // wing-fold hinge line
-  put(wp,S(plate([[.9,1.7],[1.25,1.672],[1.25,1.452],[.9,1.48]],.1)),M.white).position.y=-.005;            // flaps
-  put(W,S(plate([[1.35,1.666],[1.9,1.62],[1.9,1.4],[1.35,1.444]],.1)),M.white).position.y=-.005;
-  put(wp,S(fin([[0,0],[.35,.12],[.8,.12],[.8,0]],.02)),M.white,sd*1.0,.03,.55);                           // wing fence
-  const py=grp(W,sd*1.55,-.06,.85);put(py,new THREE.BoxGeometry(.06,.12,.6),M.dark,0,-.06,0);              // pylon + missile
-  put(py,new THREE.CylinderGeometry(.065,.065,1.3,10).rotateX(PI/2),M.white,0,-.2,.05);
-  put(py,new THREE.ConeGeometry(.065,.25,10).rotateX(-PI/2),M.orange,0,-.2,-.72);
-  for(let k=0;k<4;k++){const fn=put(py,new THREE.BoxGeometry(.2,.012,.18),M.dark,0,-.2,.6);fn.rotation.z=k*PI/4+PI/4}
-  put(W,new THREE.BoxGeometry(.04,.04,.5),M.white,sd*2.3,0,1.3);                                         // tip rail
-  put(W,S(plate([[1.85,.76],[2.3,1.05],[2.3,1.6],[1.85,1.65]],.11)),M.orange);
-  put(wp,S(plate([[.75,.25],[1.25,.57],[1.25,.754],[.75,.44]],.1)),M.blue);put(W,S(plate([[1.35,.634],[1.8,.92],[1.8,1.1],[1.35,.817]],.1)),M.blue);
-  put(wp,new THREE.SphereGeometry(.07,6,4),new THREE.MeshBasicMaterial({color:sd<0?0xff3030:0x30ff70}),sd*2.3,0,1.3,false);W.children[W.children.length-1].removeFromParent();put(W,new THREE.SphereGeometry(.07,6,4),new THREE.MeshBasicMaterial({color:sd<0?0xff3030:0x30ff70}),sd*2.3,0,1.3,false);
-  const tl=grp(B,sd*.42,.3,1.2);tl.rotation.z=-sd*.28;tl.name='Tail_Fin_'+(sd<0?'L':'R');tails.push({tl,sd});
-  put(tl,fin([[0,0],[.85,1.55],[1.25,1.55],[1.55,0]],.07),M.white);
-  put(tl,fin([[.35,.45],[.7,1.1],[.95,1.1],[.65,.45]],.09),M.blue);
-  put(tl,fin([[.77,1.4],[.85,1.55],[1.25,1.55],[1.28,1.4]],.09),M.orange);
-  decal(tl,TAILTEX,.62,.31,sd*.047,.3,1.02,sd*PI/2);
-  put(tl,new THREE.SphereGeometry(.035,6,4),M.lamp,0,1.56,1.25,false);
-  // ---- LEG = the engine nacelle behind the intake. Hip pivot at its lower front corner.
-  // hinge B: the hip rides a rail that slides the whole leg out of the airframe for the humanoid stance
-  const rail=grp(body,sd*.87,-.42,.92);rail.name='Hip_Rail_'+(sd<0?'L':'R');
-  for(const f of[-1,1])put(body,new THREE.BoxGeometry(.05,.05,1.05),M.steel,sd*.87+f*.12,-.3,1.45);
-  put(body,new THREE.BoxGeometry(.32,.03,1.05),M.dark,sd*.87,-.33,1.45);
-  const hip=grp(rail);hip.rotation.order='ZYX';hip.name='Thigh_'+(sd<0?'L':'R');
-  put(rail,new THREE.BoxGeometry(.36,.14,.3),M.dark,0,-.06,0);                                             // rail carriage
-  put(hip,loft([[0,ns(.3,.64,-.02)],[1.1,ns(.3,.62,0)]]),M.white);                                       // thigh (front half of nacelle)
-  put(hip,new THREE.BoxGeometry(.03,.3,.8),M.blue,sd*.27,.35,.55);
-  put(hip,new THREE.CylinderGeometry(.16,.16,.56,16).rotateZ(PI/2),M.steel,0,.1,.08);                    // hip joint
-  for(const f of[-1,1])hub(hip,M,f*.32,.1,.08,.19,f);
-  vent(hip,M,'x',sd,sd*.315,.12,.55,.6,.16,4);
-  for(let k=0;k<3;k++)put(hip,new THREE.CylinderGeometry(.02,.02,.02,6).rotateZ(PI/2),M.steel,sd*.27,.52,.25+k*.3);
-  const knee=grp(hip,0,.31,1.1);
-  put(knee,new THREE.CylinderGeometry(.21,.21,.48,16).rotateZ(PI/2),M.steel);                             // knee joint
-  for(const f of[-1,1])hub(knee,M,f*.3,0,0,.27,f);
-  vent(knee,M,'y',-1,0,-.36,.25,.32,.2,4);
-  put(knee,loft([[-.25,ns(.27,.28,-.28)],[0,ns(.29,.32,-.32)],[1.0,ns(.28,.3,-.3)]]),M.white);                                    // shin (rear half of nacelle)
-  put(knee,new THREE.BoxGeometry(.5,.1,.75),M.blue,0,-.3,.55);                                            // shin armour (faces forward in hover)
-  put(knee,new THREE.BoxGeometry(.04,.22,.6),M.blue,sd*.25,.05,.5);
-  put(knee,new THREE.ConeGeometry(.06,.9,4).rotateX(PI/2),M.gold,sd*.16,.3,.7);                           // heel spike
-  put(hip,new THREE.BoxGeometry(.1,.4,.7),M.blue,-sd*.27,.3,.5);put(hip,new THREE.BoxGeometry(.4,.06,.5),M.steel,0,.64,.5);
-  put(knee,new THREE.BoxGeometry(.08,.3,.4),M.dark,-sd*.25,.05,.75);
-  const sA=strut(hip,.05,M.steel),sB=strut(hip,.03,M.gold),a1=new THREE.Vector3(sd*.3,.5,.45),a2=new THREE.Vector3(sd*.29,.08,.45);
-  const ank=grp(knee,0,0,1.0);
-  put(ank,new THREE.CylinderGeometry(.3,.27,.5,16,1,true).rotateX(PI/2),M.dark,0,0,.25);                // nozzle = foot
-  for(let k=0;k<14;k++){const a=k/14*PI*2,pt=put(ank,new THREE.BoxGeometry(.13,.03,.5).translate(0,0,.25),M.steel,cos(a)*.32,sin(a)*.32,.02);pt.rotation.z=a+PI/2;pt.rotateX(-.12)}
-  put(ank,new THREE.CylinderGeometry(.3,.3,.06,16).rotateX(PI/2),M.steel,0,0,.08);
-  for(const f of[-1,1])hub(ank,M,f*.25,0,.05,.13,f);
-  put(ank,new THREE.CircleGeometry(.26,24),new THREE.MeshBasicMaterial({color:0x7fd8ff}),0,0,.3,false);
-  for(let k=0;k<10;k++){const bl=put(ank,new THREE.BoxGeometry(.03,.17,.01),M.steel,0,0,.31,false);bl.rotation.z=k/10*PI*2;bl.translateY(.09);bl.rotation.y=.4}
-  put(ank,new THREE.CircleGeometry(.06,12),new THREE.MeshBasicMaterial({color:0xffffff}),0,0,.32,false);
-  for(const [r,c,o] of[[.26,0x2fa8ff,.7],[.12,0xffffff,.9]]){const f=put(ank,new THREE.ConeGeometry(r,2.6,12,1,true).translate(0,1.3,0).rotateX(PI/2),flameMat(c),0,0,.44,false);f.material.opacity=o;flames.push(f)}
-  const toe=grp(ank,0,-.33,.5),heel=grp(ank,0,.33,.5);                                                  // nozzle petals → toe / heel plates
-  put(toe,new THREE.BoxGeometry(.64,.07,.66).translate(0,0,-.33),M.blue);put(toe,new THREE.BoxGeometry(.5,.08,.12),M.dark,0,-.01,-.62);put(heel,new THREE.BoxGeometry(.56,.07,.52).translate(0,0,-.26),M.blue);
-  knee.name='Shin_'+(sd<0?'L':'R');ank.name='Foot_Nozzle_'+(sd<0?'L':'R');rig.push(rail,hip,knee,ank);
-  legs.push({rail,hip,knee,ank,toe,heel,sd,sA,sB,a1,a2});
-  // ---- ARM: stowed flat in the belly bay, pointing aft; the hand hides inside the forearm
-  const sh=grp(body,sd*.3,-.42,-1.05);
-  const cowl=grp(sh);cowl.name='Shoulder_Cowl_'+(sd<0?'L':'R');
-  put(cowl,new THREE.BoxGeometry(.46,.5,.07),M.white,sd*.08,0,-.21);put(cowl,new THREE.BoxGeometry(.07,.5,.4),M.white,sd*.31,0,-.03);
-  put(cowl,new THREE.BoxGeometry(.075,.16,.32),M.blue,sd*.32,-.12,-.02);put(cowl,new THREE.BoxGeometry(.06,.5,.08),M.orange,sd*.3,0,-.23);
-  vent(cowl,M,'x',sd,sd*.35,.1,-.02,.25,.14,3);
-  put(sh,new THREE.BoxGeometry(.28,.26,.3),M.steel);hub(sh,M,sd*.15,0,0,.15,sd);
-  const up=grp(sh);put(up,new THREE.BoxGeometry(.24,.22,.95).translate(0,0,.5),M.white);
-  const el=grp(up,0,0,.97);put(el,new THREE.CylinderGeometry(.13,.13,.3,16).rotateZ(PI/2),M.steel);for(const f of[-1,1])hub(el,M,f*.15,0,0,.14,f);
-  vent(el,M,'x',sd,sd*.145,.02,.3,.3,.14,3);
-  put(el,new THREE.BoxGeometry(.26,.24,1.0).translate(0,0,.52),M.white);put(el,new THREE.BoxGeometry(.3,.27,.5),M.blue,0,.01,.62);
-  const hd=grp(el,0,0,.7);
-  put(hd,new THREE.BoxGeometry(.2,.08,.22).translate(0,0,.11),M.dark);put(hd,new THREE.BoxGeometry(.22,.05,.16).translate(0,0,.13),M.blue,0,.06,0);
-  put(el,new THREE.BoxGeometry(.05,.12,.4),M.dark,sd*.14,0,.3);
-  const fingers=[];for(let k=0;k<4;k++){const fg=grp(hd,-.075+k*.05,0,.22);put(fg,new THREE.BoxGeometry(.035,.04,.1).translate(0,0,.05),M.steel);put(fg,new THREE.BoxGeometry(.04,.03,.03),M.dark,0,.02,.1);
-   const f2=grp(fg,0,0,.1);put(f2,new THREE.BoxGeometry(.032,.036,.09).translate(0,0,.045),M.steel);put(f2,new THREE.BoxGeometry(.028,.02,.03),M.blue,0,.02,.075);fg.userData.f2=f2;fingers.push(fg)}
-  const th=grp(hd,sd*.11,0,.06);th.rotation.y=sd*.6;put(th,new THREE.BoxGeometry(.04,.04,.14).translate(0,0,.07),M.steel);fingers.push(th);
-  if(sd>0){grip=new THREE.Object3D();grip.position.set(0,-.12,.16);grip.rotation.y=PI;hd.add(grip)}
-  sh.userData.cowl=cowl;rig.push(cowl);sh.name='Shoulder_Slide_'+(sd<0?'L':'R');up.name='Arm_Upper_'+(sd<0?'L':'R');el.name='Arm_Lower_'+(sd<0?'L':'R');hd.name='Hand_'+(sd<0?'L':'R');rig.push(sh,up,el,hd);
-  arms.push({sh,up,el,hd,fingers,sd,qU:qAim(sd*.8,-.5,-.35),qF:qAim(sd*.22,-.12,-1),
-   qUh:qAim(sd*.14,-.06,1),qFh:sd>0?qAim(sd*.04,-1,.12):qAim(sd*.1,-.4,1)});
+  // ---- boxy intake with grille, blue cowl on top
+  const ib=(w,t,b,c=.06)=>[[w,t-c],[w-c,t],[-w+c,t],[-w,t-c],[-w,b+c],[-w+c,b],[w-c,b],[w,b+c]];
+  put(body,loft([[-1.75,ib(.28,.3,-.34)],[-1.0,ib(.3,.33,-.36)],[.4,ib(.3,.33,-.36)],[1.0,ib(.27,.3,-.33)]]),M.white,sd*.88,0,0);
+  put(body,loft([[-1.78,ib(.3,.08,-.02)],[-.2,ib(.31,.1,-.02)]]),M.blue,sd*.88,.27,0);                           // blue cowl
+  put(body,new THREE.BoxGeometry(.46,.5,.05),M.dark,sd*.88,-.02,-1.7);                                          // mouth
+  for(let k=0;k<6;k++)put(body,new THREE.BoxGeometry(.44,.035,.06),M.steel,sd*.88,-.24+k*.09,-1.78);              // grille slats
+  for(const [w,h,x,y] of[[.56,.05,0,.3],[.56,.05,0,-.35],[.05,.68,.28,-.02],[.05,.68,-.28,-.02]])put(body,new THREE.BoxGeometry(w,h,.08),M.gun,sd*.88+x,y,-1.79);
+  put(body,new THREE.BoxGeometry(.03,.66,.55),M.steel,sd*.57,0,-1.5);                                            // splitter
+  decal(body,SIDETEX,.85,.21,sd*1.185,-.08,-.35,sd*PI/2);
+  vent(body,M,'y',1,sd*.88,.36,.15,.34,.5,6);
+  for(let k=0;k<4;k++)put(body,new THREE.CylinderGeometry(.018,.018,.02,6),M.steel,sd*1.1,.37,-1.4+k*.35);
+  put(body,new THREE.BoxGeometry(.02,.03,.35),M.lamp,sd*.6,.05,-3.0,false);                                      // formation lights
+  // ---- engine nacelle: round, white with a blue top panel, ringed nozzle
+  put(body,new THREE.CylinderGeometry(.4,.42,2.5,16).rotateX(PI/2),M.white,sd*.62,-.02,2.05);
+  put(body,new THREE.CylinderGeometry(.41,.41,1.6,16,1,true,-.7,1.4).rotateX(PI/2),M.blue,sd*.62,-.01,2.0);
+  for(const z of[1.0,2.0,3.0])put(body,new THREE.CylinderGeometry(.425,.425,.04,16).rotateX(PI/2),M.dark,sd*.62,-.02,z);
+  const nz=grp(body,sd*.62,-.02,3.3);noz.push(nz);
+  put(nz,new THREE.CylinderGeometry(.4,.36,.7,18,1,true).rotateX(PI/2),M.gun,0,0,.35);
+  for(let k=0;k<4;k++)put(nz,new THREE.CylinderGeometry(.405-k*.012,.405-k*.012,.05,18).rotateX(PI/2),M.steel,0,0,.1+k*.17);
+  put(nz,new THREE.CylinderGeometry(.33,.33,.04,18).rotateX(PI/2),M.dark,0,0,.62);
+  put(nz,new THREE.CircleGeometry(.3,24),new THREE.MeshBasicMaterial({color:0x7fd8ff}),0,0,.6,false).rotation.y=PI;
+  for(let k=0;k<12;k++){const bl=put(nz,new THREE.BoxGeometry(.04,.24,.01),M.steel,0,0,.62,false);bl.rotation.z=k/12*PI*2;bl.translateY(.14);bl.rotation.y=.4}
+  put(nz,new THREE.CircleGeometry(.08,12),new THREE.MeshBasicMaterial({color:0xffffff}),0,0,.63,false).rotation.y=PI;
+  for(const [r,c,o] of[[.34,0x2fa8ff,.7],[.16,0xffffff,.9]]){const f=put(nz,new THREE.ConeGeometry(r,3.2,14,1,true).translate(0,1.6,0).rotateX(PI/2),flameMat(c),0,0,.7,false);f.material.opacity=o;flames.push(f)}
+  // ---- wing: swept leading edge, orange tip with white hash marks, blue band behind the leading edge
+  const wp=grp(body,sd*1.0,.06,0);
+  put(wp,S(plateB([[0,-.9],[2.75,1.25],[2.85,1.95],[1.3,2.2],[0,2.45]],.07)),M.white);
+  put(wp,S(plate([[.1,-.55],[2.3,1.12],[2.3,1.36],[.1,-.2]],.135)),M.blue);
+  put(wp,S(plate([[2.25,.86],[2.78,1.27],[2.88,1.97],[2.25,2.02]],.14)),M.orange);
+  const tp=decal(wp,TIPTEX,.55,.14,sd*2.55,.075,1.55);tp.rotation.set(-PI/2,0,sd*PI/2);
+  const fl=grp(wp,0,0,2.2);flaps.push(fl);put(fl,S(plate([[.3,0],[1.6,-.05],[1.6,.25],[.3,.3]],.06)),M.white);
+  for(let k=0;k<6;k++)put(wp,new THREE.CylinderGeometry(.016,.016,.09,6),M.steel,sd*(.3+k*.38),0,.1+k*.32);
+  put(wp,new THREE.SphereGeometry(.07,6,4),new THREE.MeshBasicMaterial({color:sd<0?0xff3030:0x30ff70}),sd*2.82,0,1.6,false);
+  for(const [x,z] of[[1.2,.9],[2.0,1.4]]){const py=grp(wp,sd*x,-.06,z);put(py,new THREE.BoxGeometry(.06,.12,.6),M.dark,0,-.06,0);    // pylons + missiles
+   put(py,new THREE.CylinderGeometry(.065,.065,1.3,10).rotateX(PI/2),M.white,0,-.2,.05);put(py,new THREE.ConeGeometry(.065,.25,10).rotateX(-PI/2),M.orange,0,-.2,-.72);
+   for(let k=0;k<4;k++){const fn=put(py,new THREE.BoxGeometry(.2,.012,.18),M.dark,0,-.2,.6);fn.rotation.z=k*PI/4+PI/4}}
+  // ---- canted twin tails
+  const tl=grp(body,sd*.5,.38,1.75);tl.rotation.z=-sd*.3;
+  put(tl,fin([[0,0],[1.05,1.75],[1.55,1.75],[1.75,0]],.08),M.white);
+  put(tl,fin([[.45,.55],[.82,1.15],[1.15,1.15],[.85,.55]],.1),M.blue);
+  put(tl,fin([[.98,1.62],[1.05,1.75],[1.55,1.75],[1.58,1.62]],.1),M.blue);
+  decal(tl,TAILTEX,.66,.33,sd*.052,.32,1.15,sd*PI/2);
+  put(tl,new THREE.SphereGeometry(.035,6,4),M.lamp,0,1.76,1.5,false);
+  // ---- tail stingers
+  put(body,new THREE.CylinderGeometry(.07,.1,2.4,8).rotateX(PI/2),M.white,sd*1.25,.04,3.3);
+  put(body,new THREE.ConeGeometry(.07,.5,8).rotateX(PI/2),M.orange,sd*1.25,.04,4.75);
+  put(body,S(plate([[1.0,1.9],[1.25,2.1],[1.25,3.2],[1.0,2.6]],.06)),M.white,0,.04,0);                       // stinger fairing
+  // ventral fin
+  const vf=grp(body,sd*.95,-.3,2.6);vf.rotation.z=sd*.5;put(vf,fin([[0,0],[.5,-.45],[.85,-.45],[.9,0]],.05),M.white);
  }
- for(const a of arms){a.qE=a.qU.clone().invert().multiply(a.qF);a.qEh=a.qUh.clone().invert().multiply(a.qFh)}
- // head: stowed lying inside the core behind the cockpit, slides out of the opening left by the folded nose
- const head=grp(body,0,0,.05);head.name='Head_PopUp';head.rotation.x=-PI/2;head.scale.setScalar(1.45);rig.push(head);
- put(head,new THREE.CylinderGeometry(.09,.11,.16,10),M.steel,0,.08,0);
- put(head,loft([[-.17,ns(.14,.36,.12,.05)],[-.02,ns(.17,.41,.12,.06)],[.16,ns(.15,.37,.14,.05)]]),M.white);
- put(head,new THREE.BoxGeometry(.25,.05,.03),new THREE.MeshBasicMaterial({color:0xff8a30}),0,.28,-.175,false);   // visor slit
- put(head,new THREE.BoxGeometry(.2,.09,.04),M.blue,0,.18,-.165);put(head,new THREE.BoxGeometry(.05,.06,.34),M.blue,0,.43,-.01);
- for(const f of[-1,1]){hub(head,M,f*.17,.25,0,.07,f);
-  const an=grp(head,f*.15,.38,-.04);an.rotation.set(.75,0,-f*.3);put(an,new THREE.BoxGeometry(.025,.26,.06).translate(0,.13,0),M.white);put(an,new THREE.BoxGeometry(.026,.06,.062),M.orange,0,.25,0)}
- // waist: a pelvis block rides out with the hip rails on a pair of telescoping pistons
- const pelvis=grp(body,0,-.25,.95);pelvis.name='Pelvis';rig.push(pelvis);
- put(pelvis,new THREE.BoxGeometry(.8,.42,.5),M.white);put(pelvis,new THREE.BoxGeometry(.84,.1,.54),M.dark,0,-.12,0);
- put(pelvis,new THREE.BoxGeometry(.34,.2,.06),M.blue,0,-.05,.27);put(pelvis,new THREE.BoxGeometry(.3,.26,.06),M.blue,0,-.02,-.27);
- const wst=[-1,1].map(f=>({a:new THREE.Vector3(f*.22,-.2,.55),o:strut(body,.07,M.steel),i:strut(body,.045,M.gold)}));
- // nose-hinge hydraulics (damped-track pair, fixed end on the core, rod end on the nose)
- const nst=[-1,1].map(f=>({a:new THREE.Vector3(f*.3,-.25,-.55),b:new THREE.Vector3(f*.3,.15,-.55),o:strut(body,.045,M.steel),i:strut(body,.028,M.gold)}));
- // gun pod: belly mount in fighter form, right hand in hover form
- const gp=grp(body,0,-.55,-.45);
- put(gp,new THREE.BoxGeometry(.22,.26,1.9),M.dark);put(gp,new THREE.BoxGeometry(.08,.2,.3),M.steel,0,-.2,.1);put(gp,new THREE.CylinderGeometry(.06,.06,.9,6).rotateX(PI/2),M.steel,0,0,-1.35);put(gp,new THREE.CylinderGeometry(.09,.09,.5,10).rotateX(PI/2),M.dark,0,0,-1.05);put(gp,new THREE.BoxGeometry(.3,.3,.5),M.steel,0,.02,.55);put(gp,new THREE.BoxGeometry(.05,.08,.3),M.dark,0,.17,-.4);
- const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),new THREE.MeshBasicMaterial({color:0xfff0a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));muzzle.position.set(0,0,-1.9);muzzle.visible=false;gp.add(muzzle);
- const GP0=gp.position.clone(),gpP=new THREE.Vector3(),gpQ=new THREE.Quaternion();
- function pose(m){
-  // one slider drives every joint: m 0 = cruise, 1 = hover, 2 = humanoid; each joint has its own window on the slider
-  const u=max(0,m-1);m=min(m,1);
-  const sL=stage(m,0,.45),sK=stage(m,.2,.6),sF=stage(m,.4,.75),sA=stage(m,.25,.65),sE=stage(m,.45,.8),sH=stage(m,.65,.95),sG=stage(m,.72,1);
-  const hA=stage(u,0,.45),hX=stage(u,0,.25),hY=stage(u,.15,.4),hN=stage(u,.2,.52),hC=stage(u,.05,.24),hWt=stage(u,.5,.8),hT=stage(u,.2,.45),hB=stage(u,.3,.7),hW=stage(u,.35,.65),
-   hP=stage(u,.2,.8),hR=stage(u,.3,.65),hL=stage(u,.3,.8),hF=stage(u,.6,.9),hH=stage(u,.6,.95);
-  body.rotation.x=lerp(.06*sL,PI/2,hP);
-  nose.rotation.x=-PI*hN;back.rotation.x=-2.79*hB;
-  for(const t of tails)t.tl.rotation.z=-t.sd*(.28+1.2*hT);
-  for(const w of wings){w.wp.rotation.y=w.sd*1.25*hW;w.wp.position.y=.45*hW}
-  head.position.set(0,-.05*hH,lerp(.05,-1.1,hH));NT.position.z=1.25*hC;
-  for(const w of wings)w.wt.rotation.z=w.sd*2.75*hWt;
-  pelvis.position.set(0,-.25,.95+.85*hR);
-  for(const s of wst){_p.set(s.a.x,-.2,pelvis.position.z-.15);s.o.set(s.a,_s.lerpVectors(s.a,_p,.6).clone());s.i.set(_p.clone(),_s.lerpVectors(_p,s.a,.6).clone())}
-  for(const s of nst){_p.copy(s.b).applyQuaternion(nose.quaternion).add(nose.position);_s.lerpVectors(s.a,_p,.6);const mid=_s.clone();s.o.set(s.a,mid);s.i.set(_p.clone(),_s.lerpVectors(_p,s.a,.55).clone())}
-  for(const l of legs){l.rail.position.set(l.sd*(.87-.07*hR),-.42,.92+.95*hR);l.knee.position.z=1.1+.28*sK+.22*hL;
-   l.hip.rotation.set(lerp(1.85*sL,.12,hL),0,lerp(l.sd*.1*sL,l.sd*.04,hL));l.knee.rotation.x=lerp(-.38*sK,-.14,hL);l.ank.rotation.x=lerp(.08*sF,.02,hL);
-   l.toe.rotation.x=lerp(-1.35*sF,-1.57,hF);l.heel.rotation.x=lerp(1.1*sF,1.5,hF);
-   _p.copy(l.a2).applyQuaternion(l.knee.quaternion).add(l.knee.position);const mid=_s.lerpVectors(l.a1,_p,.55).clone();l.sA.set(l.a1,mid);l.sB.set(_p,_s.lerpVectors(_p,l.a1,.6).clone())}
-  for(const a of arms){a.sh.position.set(a.sd*lerp(lerp(.3,.6,sA),1.32,hX),lerp(lerp(-.42,-.52,sA),-.15,hY),lerp(lerp(-1.05,-.95,sA),-.72,hY));
-   a.sh.userData.cowl.rotation.x=PI/2*(1-hA);
-   a.up.quaternion.slerpQuaternions(QI,a.qU,sA).slerp(a.qUh,hA);a.el.quaternion.slerpQuaternions(QI,a.qE,sE).slerp(a.qEh,hA);
-   a.hd.position.z=lerp(.7,1.08,sH);a.fingers.forEach((f,i)=>{f.rotation.x=i<4?lerp(lerp(1.3,.2,sH),a.sd>0?.9:.45,hA):0;if(f.userData.f2)f.userData.f2.rotation.x=lerp(lerp(1.4,.35,sH),a.sd>0?1.0:.5,hA)})}
-  if(sG>0){g.updateMatrixWorld(true);relPose(body,grip,gpP,gpQ);gp.position.lerpVectors(GP0,gpP,sG);gp.quaternion.slerpQuaternions(QI,gpQ,sG)}
-  else{gp.position.copy(GP0);gp.quaternion.identity()}}
- bake(g);pose(0);
- return {g,body,flames,gp,muzzle,pose,rig,modes:3,tick(t){}}}
+ bake(g);
+ const nozQ0=noz.map(n=>n.rotation.x);
+ function pose(m){const s=smooth(min(1,max(0,m)));
+  brake.rotation.x=-.9*smooth(m/.5);                                   // dorsal air brake
+  for(const f of flaps)f.rotation.x=.55*s;                             // flaps down
+  for(const n of noz)n.rotation.x=1.15*s;                              // nozzles vector down for hover
+  body.rotation.x=.05*s}
+ pose(0);
+ return {g,body,flames,gp,muzzle,pose,rig:[],tick(t){}}}
 
 // ============================== rival: 〈ノクス〉 ==============================
 // Jet → hover: the two pearl engine pods on the back ARE the legs. They unlock at the rear, roll up and over the

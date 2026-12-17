@@ -81,14 +81,14 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:grid;position:fixed;inset:0;place-content:center;text-align:center;background:#0a0503;font:700 18px sans-serif;z-index:9;line-height:2}}
 </style></head><body>
 <div id="hud"><div id="time">0:00.0</div><div id="sect"></div><div id="spd"><b>0</b><small>km/h</small></div><div id="prog"><i></i></div><div id="elabel">BOOST</div><div id="energy"><i></i></div><div id="turn"></div><div id="edgeL"></div><div id="edgeR"></div><div id="pop"></div><div id="warn"></div><div id="shield"><i></i></div><div id="kills"></div><div id="mwarn"></div><div id="form">HOVER</div><div id="radio"><b></b><span></span></div><div id="bossbar"><i></i></div></div>
-<div id="flash"></div><div id="mark"></div><div id="ret"></div><div id="stick"><i></i></div><button id="boost">BOOST</button><button id="flare">FLARE<br><small id="fcount">×3</small></button><button id="brake">変形<br><small>長押し</small></button>
+<div id="flash"></div><div id="mark"></div><div id="ret"></div><div id="stick"><i></i></div><button id="boost">BOOST</button><button id="flare">FLARE<br><small id="fcount">×3</small></button><button id="brake">ホバー<br><small>長押し</small></button>
 <div id="vig"></div><div id="card"><small></small><b></b></div>
 <div class="panel" id="title"><div class="tbox">
 <h1>SKY<span>WAKE</span> 3D</h1>
 <p class="tag">無人兵器群〈ヘイズ〉に制圧された大陸。残された道は、峡谷の底だけ。</p>
 <div id="missions"></div><small id="mtotal"></small>
 <div class="row"><button id="musbtn" class="sm">音楽 ON</button><button id="howbtn" class="sm">操作説明</button><button class="sm" onclick="location.href='hangar.html'">格納庫</button></div>
-<p id="how" hidden>画面左をドラッグ：傾けて曲がる（離すと水平に戻る）<br>BOOST：加速　変形（長押し）：ホバー形態 — 急減速・真横へスライド・素早く上昇・機銃の狙いが広がる<br>FLARE：後ろのミサイルをそらす（3発）　機銃は前方の敵へ自動で撃つ<br>PC：矢印・WASD で操縦／Space 加速／Shift・C 変形／F フレア</p>
+<p id="how" hidden>画面左をドラッグ：傾けて曲がる（離すと水平に戻る）<br>BOOST：加速　ホバー（長押し）：推力偏向で減速・横移動 — 急減速・真横へスライド・素早く上昇・機銃の狙いが広がる<br>FLARE：後ろのミサイルをそらす（3発）　機銃は前方の敵へ自動で撃つ<br>PC：矢印・WASD で操縦／Space 加速／Shift・C 変形／F フレア</p>
 </div></div>
 <div class="panel" id="pause" hidden><div><h1>PAUSE</h1><div class="row"><button id="resume">再開</button><button id="pretry" class="sm">やり直す</button><button id="pquit" class="sm">ミッション選択</button></div></div></div>
 <button id="pbtn" aria-label="一時停止">II</button>
@@ -100,7 +100,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {makeHero,makeRival} from './models.js?v=8';
+import {makeHero,makeRival} from './models.js?v=9';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -123,7 +123,7 @@ const AREAS=[
  waves:[[520,1],[4050,2],[4500,2],[8750,2],[9250,3]],rival:3,
  tur:[['v',3150,1,9],['v',3480,-1,5],['v',3820,1,13],['m',4650,-1,8],['v',7250,1,7],['m',7650,1,10],['v',8020,-1,6],['v',9050,1,10],['m',9350,-1,7],['v',9700,-1,12],['m',9950,1,9]],
  boss:null,music:{bpm:132,root:45,prog:[0,-4,-2,-5]},
- brief:'大陸西部の峡谷地帯は、無人兵器群〈ヘイズ〉に制圧された。中継塔をすべて失った今、味方の基地をつなぐ道は、この峡谷の底しか残っていない。<br>ウェイク、試作変形機〈スカイウェイク〉で峡谷を突破し、補給路の砲台を叩け。',
+ brief:'大陸西部の峡谷地帯は、無人兵器群〈ヘイズ〉に制圧された。中継塔をすべて失った今、味方の基地をつなぐ道は、この峡谷の底しか残っていない。<br>ウェイク、試作機〈スカイウェイク〉で峡谷を突破し、補給路の砲台を叩け。',
  goals:['峡谷を抜けて出口のゲートをくぐる','砲台・敵機を撃破する（任意）'],
  radio:[[40,'ミナト','ウェイク、聞こえる？ 峡谷の底は電波が弱いの。離れすぎないでね'],[330,'カガリ','新人、壁を怖がるな。すれすれを抜けるほど機体は速くなる'],
   [560,'ミナト','前方に敵機！ 後ろについて——機銃は勝手に撃ってくれる'],[1250,'カガリ','岩の張り出しだ。赤い「!」が出たら、そこにいるとぶつかるぞ'],
@@ -493,9 +493,9 @@ function drawCombat(dt){
 
 // ---------- story layer: radio, boss, mines, flares, music, score, medals, save
 const SPK={'ミナト':'#72f5ff','カガリ':'#ffb36b','ヘイズ':'#ff5a5a'};
-const EVL={rival:['カガリ','紫の機体……〈ノクス〉だ！ あいつも変形する、正面に立つな！'],rivalkill:['ミナト','〈ノクス〉撃墜……！ すごいよ、ウェイク！'],missile:['カガリ','後ろからミサイル！ 引きつけて、ギリギリで変形して横へ跳べ。フレアもあるぞ'],evade:['カガリ','いいぞ、それが〈スカイウェイク〉の本当の使い方だ'],
+const EVL={rival:['カガリ','紫の機体……〈ノクス〉だ！ あいつも変形する、正面に立つな！'],rivalkill:['ミナト','〈ノクス〉撃墜……！ すごいよ、ウェイク！'],missile:['カガリ','後ろからミサイル！ 引きつけて、ギリギリでホバーに入って横へ跳べ。フレアもあるぞ'],evade:['カガリ','いいぞ、それが〈スカイウェイク〉の本当の使い方だ'],
  low:['ミナト','シールド残りわずか！ 無理しないで'],flare:['カガリ','フレアは3発きりだ、大事に使え'],firstkill:['ミナト','撃墜確認！ その調子'],
- boss50:AR.boss?AR.boss.b50:['',''],bosskill:['カガリ','やったな、ウェイク！ '+(AR.boss?AR.boss.name:'')+'撃墜だ！'],hover:['ミナト','変形した！ ホバー形態は遅いけど、横に速く動ける'],
+ boss50:AR.boss?AR.boss.b50:['',''],bosskill:['カガリ','やったな、ウェイク！ '+(AR.boss?AR.boss.name:'')+'撃墜だ！'],hover:['ミナト','ホバーに入った！ 推力偏向中は遅いけど、横に速く動ける'],
  crash3:['カガリ','落ち着け。速さより、まず生き残れ'],bossrun:['ミナト',(AR.boss?AR.boss.name:'')+'が加速してる……逃がさないで！']};
 let RQ=[],rCur=null,rT=0,rIdx=0,evDone={};
 function radio(who,text){RQ.push({who,text})}
@@ -661,7 +661,7 @@ function update(rdt){
  const ix=clamp(inp.x+(keys.has('ArrowRight')||keys.has('KeyD'))-(keys.has('ArrowLeft')||keys.has('KeyA')),-1,1);
  const iy=clamp(inp.y+(keys.has('ArrowUp')||keys.has('KeyW'))-(keys.has('ArrowDown')||keys.has('KeyS')),-1,1);
  const hv=!pl.dead&&(touchHover||keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')||keys.has('KeyX'));
- if(hv!==pl.hv){pl.hv=hv;if(hv){tone(240,90,.22,.14,'sawtooth');tone(1800,900,.08,.05,'square');pop('変形')}else{pl.kick=1;tone(120,420,.3,.12,'sawtooth')}}
+ if(hv!==pl.hv){pl.hv=hv;if(hv){tone(240,90,.22,.14,'sawtooth');tone(1800,900,.08,.05,'square');pop('ホバー')}else{pl.kick=1;tone(120,420,.3,.12,'sawtooth')}}
  pl.m=clamp(pl.m+(hv?1:-1)*dt*7,0,1);pl.kick-=dt;
  pl.boost=(touchBoost||keys.has('Space'))&&pl.E>.02&&pl.m<.3;
  pl.E=clamp(pl.E+(pl.boost?-.3:.02)*dt,0,1);
@@ -754,7 +754,7 @@ function hud(rdt){
  cardT=max(0,cardT-rdt);$('card').style.opacity=min(1,cardT*1.2)*min(1,(3-cardT)*3);
  const rt=$('ret');if(pl.tgt){loc(pl.tgt.s,pl.tgt.u,pl.tgt.v,tmp).project(camera);if(tmp.z<1){rt.style.display='block';rt.style.left=(tmp.x+1)/2*innerWidth+'px';rt.style.top=(1-tmp.y)/2*innerHeight+'px'}else rt.style.display='none'}else rt.style.display='none';
  let mg=1e9;for(const m of MIS)if(m.s<pl.s)mg=min(mg,pl.s-m.s);const mw=$('mwarn');
- if(mg<1e9){mw.textContent=mg<70?'ミサイル至近 — 今だ、変形して横へ！':'MISSILE ▼ 後方 '+round(mg)+'m';mw.style.opacity=(clock*(mg<70?10:4))%1<.6?1:.25;pl.mbeep=(pl.mbeep||0)-rdt;if(pl.mbeep<=0){pl.mbeep=clamp(mg/250,.08,.5);tone(1200,1200,.05,.06,'square')}}
+ if(mg<1e9){mw.textContent=mg<70?'ミサイル至近 — 今だ、ホバーで横へ！':'MISSILE ▼ 後方 '+round(mg)+'m';mw.style.opacity=(clock*(mg<70?10:4))%1<.6?1:.25;pl.mbeep=(pl.mbeep||0)-rdt;if(pl.mbeep<=0){pl.mbeep=clamp(mg/250,.08,.5);tone(1200,1200,.05,.06,'square')}}
  else if(EN.some(e=>e.k==='m'&&e.alive&&e.locking)){mw.textContent='ロックオン警告';mw.style.opacity=(clock*3)%1<.5?1:.2}else mw.style.opacity=0;
  if(abs(pl.bank)>.55||pl.room<4){ship.g.getWorldPosition(P);frame(pl.s,F2);for(const s of[-1,1]){tmp.copy(P).addScaledVector(F2.r,s*2.9);vapor.emit(tmp,(random()-.5)*2,(random()-.5)*2,(random()-.5)*2,.3)}}}
 

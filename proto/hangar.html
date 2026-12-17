@@ -19,10 +19,10 @@ body.lite #name,body.lite #stg,body.lite #slw{color:#1d2b40;text-shadow:none}bod
 </head><body>
 <a id="back" href="./">← ゲームへ</a>
 <div id="name"><b id="nm"></b><small id="ds"></small></div>
-<div id="ui"><button id="b0" class="on">スカイウェイク</button><button id="b1">〈ノクス〉</button><button id="b2">両方</button><button id="tf">変形</button><button id="jt">関節表示</button><button id="rt" class="on">回転</button></div>
+<div id="ui"><button id="b0" class="on">スカイウェイク</button><button id="b1">〈ノクス〉</button><button id="b2">両方</button><button id="tf">変形</button><button id="rt" class="on">回転</button></div>
 <div id="cams"><button id="lt">明るいスタジオ</button><button data-c="0">斜め</button><button data-c="1">横</button><button data-c="2">正面</button><button data-c="3">後ろ</button><button data-c="4">上</button></div>
 <div id="stg"><span id="st"></span><i id="tri"></i></div>
-<div id="slw"><span>巡航</span><input type="range" id="sl" min="0" max="1" step="0.005" value="0"><span>ホバー</span></div>
+<div id="slw"><span>巡航</span><input type="range" id="sl" min="0" max="1" step="0.005" value="0"><span>ホバー（推力偏向）</span></div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -31,7 +31,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {makeHero,makeRival} from './models.js?v=8';
+import {makeHero,makeRival} from './models.js?v=9';
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
 R.toneMappingExposure=.95;const scene=new THREE.Scene();scene.background=new THREE.Color(0x0c0f16);scene.fog=new THREE.Fog(0x0c0f16,22,70);
 const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;
@@ -49,14 +49,14 @@ let lite=false;document.getElementById('lt').onclick=e=>{lite=!lite;e.target.cla
  scene.environmentIntensity=lite?.8:.45;R.toneMappingExposure=lite?1.0:.95;scene.fog.near=lite?60:22;scene.fog.far=lite?180:70;bloom.strength=lite?.08:.32}
 const hero=makeHero(),rival=makeRival();
 for(const [o,x] of[[hero,0],[rival,0]]){o.g.position.set(x,1.8,0);o.g.traverse(c=>{if(c.isMesh&&c.castShadow!==false)c.castShadow=true});scene.add(o.g)}
-const STG=[['01　巡航形態','02　ナセル解放・脚部回転','03　膝の引き出し・腕の展開','04　足首と爪先の展開・肘の伸展','05　手の展開・ガンポッド移送','06　ホバー形態',
+const STG=[['巡航','エアブレーキ展開','フラップ下げ','ノズル下向き偏向','ノズル下向き偏向','ホバー（推力偏向）',
   '07　肩レール伸長・機首の折りたたみ','08　背部ユニット反転・尾翼収納','09　胴体の起き上がり・主翼収納・腰レール伸長','10　脚の直立・足の接地','11　頭部展開','12　人型形態'],
  ['01　巡航形態','02　ポッドの固定解除','03　ポッド反転・脚部形成','04　膝の折り曲げ・鉤爪の展開','05　腕と鉤爪の展開','06　ホバー形態']];
 const tris=o=>{let t=0;o.g.traverse(c=>{if(c.isMesh){const g=c.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3}});return Math.round(t)};
 const CAM=[[1,.42,1],[1,.05,0],[0,.08,-1],[0,.22,1],[.001,1,0]];
 document.querySelectorAll('#cams [data-c]').forEach(b=>b.onclick=()=>{const [x,y,z]=CAM[+b.dataset.c],d=view===2?24:14,v=new THREE.Vector3(x,y,z).normalize().multiplyScalar(d);
  spin=false;document.getElementById('rt').classList.remove('on');for(const o of[hero,rival])o.g.rotation.y=0;cam.position.copy(ctl.target).add(v)});
-const info=[['SKYWAKE','スカイウェイク — 直線基調の試作変形機'],['NOX','〈ノクス〉 — 曲面で構成されたヘイズの切り札'],['SKYWAKE × NOX','']];
+const info=[['SKYWAKE','スカイウェイク — 直線基調の双発戦闘機'],['NOX','〈ノクス〉 — 曲面で構成されたヘイズの切り札'],['SKYWAKE × NOX','']];
 let view=0,m=0,mt=0,spin=true;
 function setView(v){view=v;for(let i=0;i<3;i++)document.getElementById('b'+i).classList.toggle('on',i===v);
  hero.g.visible=v!==1;rival.g.visible=v!==0;hero.g.position.x=v===2?-5:0;rival.g.position.x=v===2?6:0;
@@ -69,8 +69,8 @@ sl.oninput=()=>{drag=true;mt=m=+sl.value};sl.onchange=()=>{drag=false};
 const TFN=['変形 ▶ ホバー','変形 ▶ 人型','変形 ▶ 巡航'];
 document.getElementById('tf').onclick=e=>{mt=mt>.5?0:1;e.target.classList.toggle('on',mt>.5)};
 // joint display: an axis marker on every named joint of the rig (hinges, rails, sliders)
-const marks=[];for(const o of hero.rig){const a=new THREE.AxesHelper(.45);a.material.depthTest=false;a.renderOrder=9;a.visible=false;o.add(a);marks.push(a)}
-document.getElementById('jt').onclick=e=>{const v=!marks[0].visible;marks.forEach(a=>a.visible=v);e.target.classList.toggle('on',v);
+const marks=[];if(0)for(const o of hero.rig){const a=new THREE.AxesHelper(.45);a.material.depthTest=false;a.renderOrder=9;a.visible=false;o.add(a);marks.push(a)}
+if(0)document.getElementById('jt').onclick=e=>{const v=!marks[0].visible;marks.forEach(a=>a.visible=v);e.target.classList.toggle('on',v);
  hero.g.traverse(c=>{if(c.isMesh&&c.material&&!c.material.isMeshBasicMaterial){c.material.transparent=v;c.material.opacity=v?.55:1}})};
 document.getElementById('rt').onclick=e=>{spin=!spin;e.target.classList.toggle('on',spin)};
 setView(0);window.__h={cam,ctl,hero,rival,set:(v,x)=>{mt=m=x;spin=false;setView(v)}};
